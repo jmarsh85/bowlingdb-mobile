@@ -286,7 +286,7 @@
      (its *_VERSION line). sw.js reads this block: it keeps the app's
      files as one matching set and never opens a mix of old and new files. Every file
      is fetched as name.js?v=APP_VERSION. Update a version here when that file changes. -->
-<script type="application/json" id="bdb-files">{"devkit.js":"v30.256","report.js":"v30.156","catalog.js":"v30.243","workbench.js":"v30.223","pinpal.js":"v30.199","awards.js":"v30.268","share.js":"v30.248","connect.js":"v30.269","challenge.js":"v30.263","chplay.js":"v30.247"}</script>
+<script type="application/json" id="bdb-files">{"devkit.js":"v30.256","report.js":"v30.156","catalog.js":"v30.243","workbench.js":"v30.223","pinpal.js":"v30.199","awards.js":"v30.268","share.js":"v30.248","connect.js":"v30.269","challenge.js":"v30.263","chplay.js":"v30.247","practice.js":"v30.272","patterns.js":"v30.272"}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0E0F11">
@@ -299,13 +299,13 @@ color-scheme: dark;
 --bg2: #1A1B1E;
 --bg3: #202124;
 --bg4: #27292D;
---teal:   #00D9D9;
+--teal:   #8e4af5;   /* v30.271: James's theme is the default */
 --cyan:   #00FFFF;
---purple: #9D4EDD;
---red:    #E85D4C;   
---sedona: #E85D4C;   
---gold:   #FFD700;
---green:  #3DDC84;   
+--purple: #b18cfe;
+--red:    #f3abfc;   
+--sedona: #f3abfc;   
+--gold:   #01b3fc;
+--green:  #5e30eb;   
 --lilac:  #C4A8F0;              
 --bar-active:   var(--teal);    
 --bar-complete: var(--purple);  
@@ -323,7 +323,7 @@ color-scheme: dark;
 --pin-border-base:  rgba(255,255,255,0.22);
 --pin-border-stand: #9AAAC8;
 --pin-border-knock: #00A0A0;
---card-border: rgba(0,217,217,0.25);     
+--card-border: #096ad9;     
 --card-glow:   rgba(0,217,217,0.18);     
 --ring-track:  #2A2D35;          
 --score-bar:   #C4A8F0;          
@@ -666,8 +666,8 @@ transition:width 0.3s ease;
 .list-row-meta { font-size:12px; color:var(--t3); margin-top:2px; }
 .list-row-chevron { color:var(--t3); font-size:20px; flex-shrink:0; }
 .aw-mk { display:flex; gap:6px; flex-wrap:wrap; }
-.aw-mk-chip { display:inline-flex; align-items:center; gap:3px; font-size:10px; font-weight:700; color:var(--gold); background:rgba(255,215,0,0.08);
-  border:1px solid rgba(255,215,0,0.35); border-radius:10px; padding:2px 7px; cursor:pointer; white-space:nowrap; line-height:1.4; }
+.aw-mk-chip { display:inline-flex; align-items:center; gap:3px; font-size:10px; font-weight:700; color:var(--gold); background:color-mix(in srgb,var(--gold) 8%,transparent);   /* v30.272: follows the theme */
+  border:1px solid color-mix(in srgb,var(--gold) 35%,transparent); border-radius:10px; padding:2px 7px; cursor:pointer; white-space:nowrap; line-height:1.4; }
 .aw-mk-chip.aw-mk-more { color:var(--t2); border-color:var(--border2); background:transparent; }
 .game-row-stats2 { font-size:12px; color:var(--t3); margin-top:6px; display:flex; gap:6px; align-items:baseline; flex-wrap:wrap; }
 .list-row-dashed { border-left-color:var(--border2); }
@@ -2971,7 +2971,7 @@ margin-bottom:10px; display:flex; justify-content:space-between; align-items:cen
           <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
         </svg>
       </div>
-      <div class="hdr-icon-btn" id="hdr-practice-btn" onclick="togglePracticeMode()" title="Practice Mode — log shot detail" style="display:none">
+      <div class="hdr-icon-btn" id="hdr-practice-btn" onclick="togglePracticeMode()" title="Shot Detail for tonight (recording level)" style="display:none">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
         </svg>
@@ -3825,8 +3825,8 @@ margin-bottom:10px; display:flex; justify-content:space-between; align-items:cen
    Bump both lines (and CATALOG_JS_VERSION in catalog.js when it changes).
    v30.224 OFF-2: also bump the ?v= on the three <script src> tags at the end of
    the page, and the file list in <script id="bdb-files"> when a .js file changes. */
-const APP_VERSION = 'v30.270';
-const APP_BUILD_DATE = '2026-11-12';
+const APP_VERSION = 'v30.272';
+const APP_BUILD_DATE = '2026-12-06';
 /* catalog.js this build expects; an older file on the server shows a warning */
 const EXPECTED_CATALOG_JS = 'v30.243';
 function applyAppVersion() {
@@ -8157,7 +8157,7 @@ const g = db.games.find(x=>x.GameID===gameID);
 if (!g) return;
 const cOpts = db.centers.map(c=>`<option value="${c.CenterID}"${g.CenterID===c.CenterID?' selected':''}>${c.CenterName}</option>`).join('');
 const bOpts = `<option value="">— Not set —</option>`+ sortedBalls(g.BallID).map(b=>`<option value="${b.BallID}"${g.BallID===b.BallID?' selected':''}>${b.BallName}</option>`).join('');
-const pOpts = `<option value="">— None —</option>`+ (db.patterns||[]).map(p=>`<option value="${p.PatternID}"${g.PatternID===p.PatternID?' selected':''}>${p.PatternName}</option>`).join('');
+const pOpts = `<option value="">— None —</option>`+ (db.patterns||[]).filter(p=>!p.Hidden||g.PatternID===p.PatternID).map(p=>`<option value="${p.PatternID}"${g.PatternID===p.PatternID?' selected':''}>${p.PatternName}</option>`).join('');
 openModal(`
     <div class="modal-title">Edit Game ${g.GameNumber}</div>
     <div class="fgroup"><label class="flabel">Lane</label>
@@ -20021,13 +20021,34 @@ haptic('light');
 
 
 
-/* v30.244: Open Bowling has two tabs: Sessions (ordinary open play) and Challenges (open challenge games, chplay.js) */
-function openBowlTab(k) { window._openTab = k === 'ch' ? 'ch' : 'sessions'; renderOpenList(); }
-function openBowlAdd() { if (window._openTab === 'ch') _cpLoad(() => cpNewOpenChallenge()); else openNewOpenSessionModal(); }
+/* v30.244: Open Bowling has two tabs: Sessions (ordinary open play) and Challenges (open challenge games, chplay.js)
+   v30.271 PRAC-1: third tab, Practice (spare / strike practice, practice.js); its entries never enter series / games */
+function openBowlTab(k) { window._openTab = (k === 'ch' || k === 'pr') ? k : 'sessions'; renderOpenList(); }
+function openBowlAdd() { if (window._openTab === 'ch') _cpLoad(() => cpNewOpenChallenge()); else if (window._openTab === 'pr') _prLoad(() => prAdd()); else openNewOpenSessionModal(); }
 function _openTabsHTML() {
-const on = window._openTab === 'ch' ? 'ch' : 'sessions';
+const on = (window._openTab === 'ch' || window._openTab === 'pr') ? window._openTab : 'sessions';
 const b = (k, l) => `<div class="btn-pill${on === k ? ' btn-pill-sel' : ''}" onclick="openBowlTab('${k}')">${l}</div>`;
-return `<div style="display:flex;gap:6px;margin:0 0 12px">${b('sessions', 'Sessions')}${b('ch', '\u{1F3C1} Challenges')}</div>`;
+return `<div style="display:flex;gap:6px;margin:0 0 12px">${b('sessions', 'Sessions')}${b('ch', '\u{1F3C1} Challenges')}${b('pr', '\u{1F3AF} Practice')}</div>`;
+}
+/* v30.272 PAT-1: Oil Patterns (built-in library + My patterns = db.patterns) live in patterns.js, loaded on first use */
+function openPatterns(tab) {
+if (typeof PAT !== 'undefined' && PAT.open) return PAT.open(tab);
+const s = document.createElement('script');
+s.src = 'patterns.js?v=' + encodeURIComponent(APP_VERSION);
+s.onload = () => { if (typeof PAT !== 'undefined' && PAT.open) PAT.open(tab); else toast('Oil Patterns did not load'); };
+s.onerror = () => toast('Oil Patterns unavailable: upload patterns.js next to index.html');
+document.head.appendChild(s);
+}
+function _prLoad(then) {
+if (typeof prRenderOpenTab === 'function') return then();
+if (window._prWaiting) { window._prWaiting.push(then); return; }   /* one script tag, however many callers */
+window._prWaiting = [then];
+const done = ok => { const w = window._prWaiting || []; window._prWaiting = null; if (ok) w.forEach(f => f()); };
+const s = document.createElement('script');
+s.src = 'practice.js?v=' + encodeURIComponent(APP_VERSION);
+s.onload = () => { if (typeof prRenderOpenTab === 'function') done(true); else { done(false); toast('Practice did not load'); } };
+s.onerror = () => { done(false); toast('Practice unavailable: upload practice.js next to index.html'); };
+document.head.appendChild(s);
 }
 function renderChPlay() {
 const el = document.getElementById('cp-root');
@@ -20056,6 +20077,7 @@ if (!el) return;
 const tabs = document.getElementById('open-tabs');
 if (tabs) tabs.innerHTML = _openTabsHTML();
 if (window._openTab === 'ch') { el.innerHTML = '<div style="color:var(--t3);font-size:13px">Loading\u2026</div>'; _cpLoad(() => cpRenderOpenTab(el)); return; }
+if (window._openTab === 'pr') { el.innerHTML = '<div style="color:var(--t3);font-size:13px">Loading\u2026</div>'; _prLoad(() => prRenderOpenTab(el)); return; }
 const sessions = (db.openSessions||[]).sort((a,b)=>new Date(b.DateBowled)-new Date(a.DateBowled));
 if (!sessions.length) {
 el.innerHTML = `<div class="empty-state"><div class="empty-icon">🎳</div>
@@ -29226,7 +29248,7 @@ const rows = db.patterns.map(p => `
       <div class="list-row" style="cursor:default">
         <div class="list-row-body" style="flex:1;min-width:0">
           <div class="list-row-name" style="font-size:13px">${p.PatternName}</div>
-          <div class="list-row-meta">${p.Length?p.Length+'ft · ':''}${p.Oil||''}${(!p.Length&&!p.Oil)?'No details':''}· ID:${p.PatternID}</div>
+          <div class="list-row-meta">${p.Length?p.Length+' ft · ':''}${p.TotalOil!=null?p.TotalOil+' mL · ':(p.Oil?p.Oil+' · ':'')}${(!p.Length&&p.TotalOil==null&&!p.Oil)?'No details · ':''}${p.Hidden?'hidden · ':''}ID:${p.PatternID}</div>
         </div>
         <div style="display:flex;gap:4px;flex-shrink:0">
           <button class="btn btn-ghost btn-sm" style="font-size:11px;padding:3px 7px"
@@ -29237,7 +29259,8 @@ const rows = db.patterns.map(p => `
       </div>`).join('');
 body = `
       ${rows || '<div style="font-size:12px;color:var(--t3);padding:6px 0">No patterns yet</div>'}
-      <button class="btn btn-ghost btn-sm" style="margin-top:10px;width:100%" onclick="devAddPattern()">＋ Add Pattern</button>`;
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px;width:100%" onclick="closeModal();openPatterns()">🛢️ Open Oil Patterns (library + full detail)</button>
+      <button class="btn btn-ghost btn-sm" style="margin-top:6px;width:100%" onclick="devAddPattern()">＋ Quick add (name + length)</button>`;
 }
 if (tab === 'data') {
 body = devDataTabHTML();
@@ -30157,7 +30180,7 @@ return `
     </details>
 
     <details class="set-grp" data-g="lanes" ${_setOpen('lanes')} ontoggle="_setGrpToggle(this)">
-      <summary><span class="set-grp-ic">🛣</span><span class="set-grp-tx"><span class="set-grp-t">Lanes &amp; spares</span><span class="set-grp-s">Spare alignments, lane library</span></span><span class="set-grp-ch">›</span></summary>
+      <summary><span class="set-grp-ic">🛣</span><span class="set-grp-tx"><span class="set-grp-t">Lanes &amp; spares</span><span class="set-grp-s">Spare alignments, lane library, oil patterns</span></span><span class="set-grp-ch">›</span></summary>
       <div class="set-grp-body">
     <!-- ── Spare Alignments (by Leave) ──────────────────────── -->
     <div class="settings-section">
@@ -30177,11 +30200,20 @@ return `
         onclick="closeModal();navTo('s-lane-library')">🛣 Open Lane Library</button>
     </div>
 
+    <!-- ── Oil Patterns (v30.272, PAT-1) ─────────────────────── -->
+    <div class="settings-section">
+      <div class="settings-section-hdr">Oil Patterns
+        <span class="settings-section-hint">Built-in library (Kegel, PBA, USBC, PWBA) with oil detail; add, edit or enter your own</span>
+      </div>
+      <button class="btn btn-secondary" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px"
+        onclick="closeModal();openPatterns()">🛢️ Open Oil Patterns</button>
+    </div>
+
       </div>
     </details>
 
     <details class="set-grp" data-g="ai" ${_setOpen('ai')} ontoggle="_setGrpToggle(this)">
-      <summary><span class="set-grp-ic">🤖</span><span class="set-grp-tx"><span class="set-grp-t">AI &amp; practice</span><span class="set-grp-s">${localStorage.getItem('bowlingdb_ai_key')?'API key saved':'No API key'} · practice mode</span></span><span class="set-grp-ch">›</span></summary>
+      <summary><span class="set-grp-ic">🤖</span><span class="set-grp-tx"><span class="set-grp-t">AI &amp; recording</span><span class="set-grp-s">${localStorage.getItem('bowlingdb_ai_key')?'API key saved':'No API key'} · recording level</span></span><span class="set-grp-ch">›</span></summary>
       <div class="set-grp-body">
     <!-- ── AI Integration ────────────────────────────────── -->
     <div class="settings-section">
@@ -31723,16 +31755,16 @@ GRP.session = sessions.find(s=>s.id===sg.sessionID) || null;
 
 const THEME_KEY = 'bowlingdb_theme';
 const THEME_ACCENTS = [
-{ key:'teal',      label:'Primary',    def:'#00D9D9', hint:'Scores, streaks, highlights'},
-{ key:'purple',    label:'Secondary',  def:'#9D4EDD', hint:'Splits, BounceBack, tags'},
-{ key:'gold',      label:'Gold',       def:'#FFD700', hint:'Totals, bests, milestones'},
-{ key:'green',     label:'Positive',   def:'#3DDC84', hint:'Deltas, Turkey+'},
-{ key:'red',       label:'Alert',      def:'#E85D4C', hint:'Opens, danger actions'},
+{ key:'teal',      label:'Primary',    def:'#8e4af5', hint:'Scores, streaks, highlights'},
+{ key:'purple',    label:'Secondary',  def:'#b18cfe', hint:'Splits, BounceBack, tags'},
+{ key:'gold',      label:'Gold',       def:'#01b3fc', hint:'Totals, bests, milestones'},
+{ key:'green',     label:'Positive',   def:'#5e30eb', hint:'Deltas, Turkey+'},
+{ key:'red',       label:'Alert',      def:'#f3abfc', hint:'Opens, danger actions'},
 { key:'ring-track',  label:'Ring Track',   def:'#2A2D35',              hint:'Track ring behind score arc'},
 { key:'score-bar',   label:'Score Bar',    def:'#C4A8F0',              hint:'Progress bar under game rows'},
-{ key:'card-border', label:'Card Border',  def:'rgba(0,217,217,0.25)', hint:'Home stat card bottom border glow'},
-{ key:'tile-bg',     label:'Tile Background', def:'#1A1B1E',                    hint:'Home screen nav tile fill'},
-{ key:'tile-border', label:'Tile Border',     def:'rgba(255,255,255,0.055)',     hint:'Home screen nav tile border'},
+{ key:'card-border', label:'Card Border',  def:'#096ad9', hint:'Home stat card bottom border glow'},
+{ key:'tile-bg',     label:'Tile Background', def:'#111111',                    hint:'Home screen nav tile fill'},
+{ key:'tile-border', label:'Tile Border',     def:'#111111',     hint:'Home screen nav tile border'},
 ];
 const THEME_FONT_SIZES  = { compact:13, default:15, comfortable:17 };
 const THEME_FONT_WEIGHTS = { light:400, normal:600, bold:800 };
@@ -31754,8 +31786,8 @@ const val = t[key];
 if (val && val !== def) rules.push(`  --${key}: ${val};`);
 });
 
-const tileBg  = t['tile-bg']     || '#1A1B1E';
-const tileBrd = t['tile-border'] || 'rgba(255,255,255,0.055)';
+const tileBg  = t['tile-bg']     || '#111111';
+const tileBrd = t['tile-border'] || '#111111';
 rules.push(`  --tile-bg: ${tileBg};`);
 rules.push(`  --tile-border: ${tileBrd};`);
 rules.push('}');
@@ -40647,10 +40679,10 @@ _editStatus:'', _editPriority:1, _newSnap:null, _newStatus:'tbd', _editCat:'note
 };
 var _DKM_STATUS_LABELS = {ok:'🟢 Working',partial:'🟡 Partial',broken:'🔴 Broken',tbd:'⚪ TBD'};
 </script>
-<script src="devkit.js?v=v30.270"></script>
-<script src="report.js?v=v30.270"></script>
+<script src="devkit.js?v=v30.272"></script>
+<script src="report.js?v=v30.272"></script>
 <!-- v30.157 NEW-11 step 4: ball catalog manifest check + IDB cache (same-origin, like devkit.js/report.js). Optional: if missing, the app behaves exactly as before. -->
-<script src="catalog.js?v=v30.270"></script>
+<script src="catalog.js?v=v30.272"></script>
 <script>
 /* v30.162 OFF-1: service worker (sw.js, same folder) so the app opens with
    no connection, and a request that the browser keep this app's storage.
