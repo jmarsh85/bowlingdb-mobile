@@ -7,7 +7,8 @@
    Loaded by index.html as practice.js?v=APP_VERSION on first use of the tab. */
 (function (root) {
 'use strict';
-var PRACTICE_VERSION = 'v30.272';   // v30.272: dashboard + Log / Resume and the zone list call PR.* (were undefined globals)
+var PRACTICE_VERSION = 'v30.273';
+   // v30.273: prebuilt routines (every-arrow strike, hit your mark, speed ladder, corner pins, single-pin tour, 3-6-9, make 10 in a row)   // v30.272: dashboard + Log / Resume and the zone list call PR.* (were undefined globals)
 var PR_CSS = ".prx{--tint:color-mix(in srgb,var(--teal) 15%,transparent);--tint2:color-mix(in srgb,var(--teal) 35%,transparent)}\n.prx .hdr-act{font-size:13px;font-weight:700;color:var(--teal);padding:6px 10px;border-radius:10px;border:1px solid var(--tint2);cursor:pointer}\n.prx .sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}\n.prx .sec-title{font-size:22px;font-weight:900;letter-spacing:-0.8px}\n.prx .card{background:var(--bg2);border-radius:16px;border:1px solid var(--border1);border-left:3px solid var(--teal);padding:14px;margin-bottom:10px}\n.prx .card.plain{border-left:1px solid var(--border1)}\n.prx .card-tap{cursor:pointer}\n.prx .card-tap:active{transform:scale(0.985);background:var(--bg3)}\n.prx .btn{display:flex;align-items:center;justify-content:center;width:100%;padding:14px 18px;border-radius:14px;border:none;font-size:15px;font-weight:700;cursor:pointer;gap:6px;font-family:inherit}\n.prx .btn:active{transform:scale(0.97);opacity:0.85}\n.prx .btn+.btn{margin-top:8px}\n.prx .btn-primary{background:linear-gradient(135deg,color-mix(in srgb,var(--teal) 70%,#000),var(--teal));color:#fff;box-shadow:var(--glow-teal)}\n.prx .btn-primary[disabled]{opacity:0.35;box-shadow:none}\n.prx .btn-secondary{background:var(--bg2);color:var(--t1);border:1px solid var(--border2)}\n.prx .btn-ghost{background:transparent;color:var(--teal);border:1.5px solid var(--tint2)}\n.prx .btn-danger{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 35%,transparent)}\n.prx .btn-sm{width:auto;padding:8px 12px;font-size:13px;border-radius:10px}\n.prx .btn-pill{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;background:var(--bg2);border:1px solid var(--border2);color:var(--t2);white-space:nowrap}\n.prx .btn-pill:active{transform:scale(0.96)}\n.prx .btn-pill-sel{background:color-mix(in srgb,var(--purple) 18%,transparent);border-color:var(--purple);color:var(--purple);font-weight:700}\n.prx .flabel{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin-bottom:6px}\n.prx .finput{width:100%;background:var(--bg0);border:1.5px solid var(--border2);border-radius:12px;padding:11px 12px;color:var(--t1);font-size:16px;outline:none;-webkit-appearance:none;font-family:inherit;user-select:text;-webkit-user-select:text}\n.prx .finput:focus{border-color:var(--teal)}\n.prx textarea.finput{resize:none;min-height:64px}\n.prx select.finput{padding:9px 32px 9px 10px;font-size:15px;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238e4af5' stroke-width='1.5' fill='none'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 10px center}\n.prx .pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:0.4px;white-space:nowrap}\n.prx .pill-teal{background:var(--tint);color:var(--teal);border:1px solid var(--tint2)}\n.prx .pill-gold{background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}\n.prx .pill-red{background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 28%,transparent)}\n.prx .pill-dim{background:var(--bg3);color:var(--t2);border:1px solid var(--border2)}\n.prx .divider{height:1px;background:var(--border1);margin:12px 0}\n.prx .muted{color:var(--t2);font-size:12px}\n.prx .tiny{color:var(--t3);font-size:11px}\n.prx .row{display:flex;align-items:center;gap:8px}\n.prx .sp{flex:1}\n.prx .empty{text-align:center;padding:26px 16px;color:var(--t3);font-size:13px}\n.prx .seg{display:flex;background:var(--bg0);border:1px solid var(--border2);border-radius:11px;padding:3px;gap:3px}\n.prx .seg>div{flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-size:13px;font-weight:700;color:var(--t2);cursor:pointer;white-space:nowrap}\n.prx .seg>div.sel{background:var(--tint);color:var(--teal);box-shadow:inset 0 0 0 1px var(--tint2)}\n.prx .seg>div.sel.good{background:color-mix(in srgb,var(--green) 26%,transparent);color:#fff;box-shadow:inset 0 0 0 1px var(--green)}\n.prx .seg>div.sel.bad{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 50%,transparent)}\n.prx .seg.big>div{padding:12px 4px;font-size:15px}\n.prx .seg.sm>div{padding:6px 2px;font-size:12px}\n.prx .strip{display:flex;background:var(--bg2);border:1px solid var(--border1);border-radius:14px;padding:8px 4px;margin-bottom:10px}\n.prx .strip>div{flex:1;text-align:center}\n.prx .strip .v{font-size:19px;font-weight:900;color:var(--teal);line-height:1.1}\n.prx .strip .k{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:1px;text-transform:uppercase}\n.prx .pin-stage{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 0}\n.prx .pin-row{display:flex;gap:9px;justify-content:center}\n.prx .pin-btn{width:50px;height:50px;border-radius:50%;border:1.5px solid var(--pin-border-base);background:var(--pin-base);color:var(--bg4);font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 2px 5px rgba(0,0,0,0.5);font-family:inherit}\n.prx .pin-btn.L{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--gold);box-shadow:0 0 16px color-mix(in srgb,var(--gold) 28%,transparent)}\n.prx .pin-btn.S{border-color:var(--pin-border-stand);background:rgba(255,255,255,0.08);color:var(--t1)}\n.prx .pin-btn.B{opacity:0.22;cursor:default}\n.prx .pin-btn:not(.B):active{transform:scale(0.86)}\n.prx .pin-stage.sm .pin-btn{width:34px;height:34px;font-size:12px}\n.prx .pin-stage.sm .pin-row{gap:7px}\n.prx .pin-stage.sm{gap:5px}\n.prx .mini{display:inline-flex;flex-direction:column;gap:2px;vertical-align:middle;flex-shrink:0}\n.prx .mini span{display:flex;gap:2px;justify-content:center}\n.prx .mini i{width:6px;height:6px;border-radius:50%;background:var(--bg4);display:block}\n.prx .mini i.on{background:var(--gold);box-shadow:0 0 4px var(--gold)}\n.prx .mini.lg i{width:10px;height:10px}\n.prx .mini.lg,.prx .mini.lg span{gap:3px}\n.prx .bars{display:flex;flex-direction:column;gap:4px}\n.prx .bar{display:grid;grid-template-columns:84px 1fr 60px;align-items:center;gap:8px;padding:7px 6px;border-radius:10px;cursor:pointer;border:1px solid transparent}\n.prx .bar:active{background:var(--bg3)}\n.prx .bar.sel{background:var(--tint);border-color:var(--tint2)}\n.prx .bar .nm{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden}\n.prx .bar .tr{height:14px;background:var(--bg0);border-radius:7px;overflow:hidden;position:relative}\n.prx .bar .fl{height:100%;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--teal) 55%,#000),var(--teal));transition:width 0.5s ease}\n.prx .bar .vol{position:absolute;right:0;top:0;bottom:0;background:color-mix(in srgb,var(--gold) 55%,transparent);width:3px}\n.prx .bar .pc{text-align:right;line-height:1.05}\n.prx .bar .pc b{font-size:15px;font-weight:900;color:var(--teal)}\n.prx .bar .pc small{display:block;font-size:10px;color:var(--t3);font-weight:600}\n.prx .acts{display:flex;gap:8px;margin-bottom:10px}\n.prx .acts .btn{padding:12px 6px;font-size:14px}\n.prx .lanesec{display:flex;gap:8px;align-items:flex-start}\n.prx .lanecol{flex:0 0 47%;position:relative;border-radius:12px;overflow:hidden;background:#0a0b0d;border:1px solid var(--border1)}\n.prx .lanecol svg{display:block;width:100%;height:auto;touch-action:pan-y}\n.prx .panel{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}\n.prx .tile{background:var(--bg0);border:1px solid var(--border2);border-radius:12px;padding:8px 9px}\n.prx .tile .tl{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:1px;color:var(--t3);text-transform:uppercase}\n.prx .tile .tl i{width:9px;height:9px;border-radius:50%;display:inline-block}\n.prx .tile .tv{display:flex;align-items:center;justify-content:space-between;margin-top:3px}\n.prx .tile .tv span{font-size:24px;font-weight:900;letter-spacing:-0.6px;line-height:1}\n.prx .tile .tv span small{font-size:11px;color:var(--t3);font-weight:700;letter-spacing:0}\n.prx .tile .tv b{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--bg2);color:var(--teal);font-size:18px;cursor:pointer;border:1px solid var(--border2);flex-shrink:0}\n.prx .tile .tv b:active{background:var(--tint)}\n.prx .tile .sub{font-size:10px;color:var(--t3);margin-top:3px}\n.prx .leave-tile{display:flex;align-items:center;gap:9px;cursor:pointer}\n.prx .leave-tile .nm{font-size:22px;font-weight:900;letter-spacing:-0.6px;line-height:1}\n.prx .angles{display:flex;gap:6px}\n.prx .angles>div{flex:1;background:var(--bg0);border:1px solid var(--border2);border-radius:10px;padding:6px 4px;text-align:center}\n.prx .angles .v{font-size:16px;font-weight:900;color:var(--gold)}\n.prx .angles .k{font-size:9px;color:var(--t3);font-weight:700;letter-spacing:0.8px;text-transform:uppercase}\n.prx .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}\n.prx .chips::-webkit-scrollbar{display:none}\n.prx .chip{flex-shrink:0;padding:7px 10px;border-radius:10px;background:var(--bg2);border:1px solid var(--border2);font-size:13px;font-weight:800;color:var(--t2);cursor:pointer;display:flex;gap:6px;align-items:center}\n.prx .chip.cur{border-color:var(--teal);color:var(--teal);background:var(--tint)}\n.prx .chip small{font-size:10px;color:var(--t3);font-weight:600}\n.prx .kv{display:grid;grid-template-columns:84px 1fr;gap:9px 10px;align-items:center}\n.prx .kv>*{min-width:0}\n.prx .kv>label{font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--t3)}\n.prx .step{display:flex;align-items:center;background:var(--bg0);border:1px solid var(--border2);border-radius:10px;overflow:hidden;margin-top:6px}\n.prx .step b{width:40px;height:34px;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--teal);cursor:pointer;font-weight:500;flex-shrink:0}\n.prx .step span{flex:1;text-align:center;font-size:15px;font-weight:800;white-space:nowrap}\n.prx .step span small{font-size:10px;color:var(--t3);margin-left:3px}\n.prx .thumbs{display:flex;gap:8px}\n.prx .thumbs>div{flex:1;text-align:center;padding:10px 0;border-radius:12px;background:var(--bg0);border:1.5px solid var(--border2);font-size:24px;cursor:pointer;filter:grayscale(1);opacity:0.6}\n.prx .thumbs>div.sel{filter:none;opacity:1;border-color:var(--teal);background:var(--tint)}\n.prx .thumbs>div.sel.dn{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}\n.prx .big2{display:flex;gap:8px}\n.prx .big2 .btn{padding:15px 8px;font-size:16px}\n.prx .made{background:var(--bg0);border:1.5px solid var(--border2);color:var(--t2)}\n.prx .made.sel{background:color-mix(in srgb,var(--green) 30%,transparent);border-color:var(--green);color:#fff;box-shadow:0 0 16px color-mix(in srgb,var(--green) 40%,transparent)}\n.prx .miss{background:var(--bg0);border:1.5px solid var(--border2);color:var(--t2)}\n.prx .miss.sel{background:color-mix(in srgb,var(--red) 16%,transparent);border-color:var(--red);color:var(--red)}\n.prx .res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}\n.prx .res>div{text-align:center;padding:10px 2px;border-radius:10px;background:var(--bg0);border:1.5px solid var(--border2);font-size:13px;font-weight:800;color:var(--t2);cursor:pointer}\n.prx .res>div.sel{border-color:var(--teal);color:var(--teal);background:var(--tint)}\n.prx .res>div.sel.x{border-color:var(--green);color:#fff;background:color-mix(in srgb,var(--green) 30%,transparent)}\n.prx .drill{background:color-mix(in srgb,var(--gold) 8%,transparent);border:1px solid color-mix(in srgb,var(--gold) 28%,transparent);border-radius:12px;padding:10px 12px;margin-bottom:10px}\n.prx .drill .pb{height:6px;background:var(--bg0);border-radius:3px;overflow:hidden;margin-top:7px}\n.prx .drill .pb i{display:block;height:100%;background:var(--gold)}\n.prx .ent{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border1);cursor:pointer}\n.prx .ent:last-child{border-bottom:none}\n.prx .dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0}\n.prx .dot.y{background:color-mix(in srgb,var(--green) 32%,transparent);color:#fff;border:1px solid var(--green)}\n.prx .dot.n{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 45%,transparent)}\n.prx table.t{width:100%;border-collapse:collapse;font-size:13px}\n.prx table.t th{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--t3);text-align:right;padding:4px;font-weight:700}\n.prx table.t th:first-child,.prx table.t td:first-child{text-align:left}\n.prx table.t td{padding:7px 4px;text-align:right;border-top:1px solid var(--border1)}\n.prx .warn{font-size:11px;color:var(--red);line-height:1.35}\n.prx .tg{font-style:normal;font-size:8px;font-weight:800;letter-spacing:0.4px;padding:1px 4px;border-radius:4px;margin-left:4px;vertical-align:1px}\n.prx .tg.inf{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}\n.prx .mt.isinf .mv{color:var(--gold)}\n.prx .srow{display:flex;gap:4px;align-items:center}\n.prx .srow .stp{flex:1}\n.prx .srow .stp>div{padding:5px 0}\n.prx .shb{flex:0 0 34px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--bg0);border:1px solid var(--tint2);color:var(--teal);font-size:13px;cursor:pointer}\n.prx .shb:active{background:var(--tint)}\n.prx .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}\n.prx .mt{background:var(--bg0);border:1px solid var(--border2);border-radius:10px;padding:4px 4px 4px;min-width:0;overflow:hidden}\n.prx .ml{font-size:9px;font-weight:800;letter-spacing:0.8px;color:var(--t3);text-transform:uppercase;white-space:nowrap}\n.prx .mv{font-size:18px;font-weight:900;letter-spacing:-0.4px;line-height:1.1;white-space:nowrap}\n.prx .mv small{font-size:10px;color:var(--t3);font-weight:700;margin-left:2px}\n.prx .mb{display:flex;gap:3px;margin-top:2px;align-items:center}\n.prx .mb .mv{flex:1;min-width:0;text-align:center;font-size:14px;letter-spacing:-0.6px;font-variant-numeric:tabular-nums;white-space:nowrap}\n.prx .mb b{flex:0 0 19px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:var(--bg2);color:var(--teal);font-size:15px;cursor:pointer;border:1px solid var(--border2)}\n.prx .mb b:active{background:var(--tint)}\n.prx .lt{display:flex;align-items:center;gap:7px;background:var(--bg0);border:1px solid var(--border2);border-radius:10px;padding:7px 8px;cursor:pointer}\n.prx .lt b{font-size:17px;font-weight:900;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.prx .angrow{cursor:pointer;font-size:10px;padding:6px 5px}\n.prx .angrow b{font-size:12px !important}\n.prx .relrow,.prx .angrow{display:flex;justify-content:space-between;gap:4px;font-size:11px;color:var(--t2);background:var(--bg0);border:1px solid var(--border2);border-radius:10px;padding:6px 7px;white-space:nowrap}\n.prx .relrow{cursor:pointer}\n.prx .relrow b,.prx .angrow b{color:var(--gold);font-size:13px}\n.prx .relrow span:last-child{color:var(--t3);font-size:10px;align-self:center}\n.prx .btn-pill.sm{padding:5px 10px;font-size:11px}\n.prx .logbar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--t2);padding:2px 2px 8px}\n.prx .logbar b{color:var(--teal);font-size:14px}\n.prx .logbar .lk{color:var(--teal);font-weight:700;cursor:pointer}\n.prx .drill{padding:7px 10px;margin-bottom:8px}\n.prx .drill .pb{margin-top:5px}\n.prx .ehead{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--t3);text-transform:uppercase;margin-top:2px}\n.prx .b2{display:flex;gap:5px}\n.prx .b2>*{flex:1;min-width:0}\n.prx .mm{text-align:center;padding:9px 0;border-radius:10px;background:var(--bg0);border:1.5px solid var(--border2);font-size:13px;font-weight:800;color:var(--t2);cursor:pointer}\n.prx .mm.y{background:color-mix(in srgb,var(--green) 32%,transparent);border-color:var(--green);color:#fff}\n.prx .mm.n{background:color-mix(in srgb,var(--red) 16%,transparent);border-color:var(--red);color:var(--red)}\n.prx .th{text-align:center;padding:3px 0;border-radius:10px;background:var(--bg0);border:1.5px solid var(--border2);font-size:19px;cursor:pointer;filter:grayscale(1);opacity:0.55}\n.prx .th.sel{filter:none;opacity:1;border-color:var(--teal);background:var(--tint)}\n.prx .th.sel.dn{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}\n.prx .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}\n.prx .res3>div{text-align:center;padding:7px 0;border-radius:8px;background:var(--bg0);border:1.5px solid var(--border2);font-size:11px;font-weight:800;color:var(--t2);cursor:pointer}\n.prx .res3>div.sel{border-color:var(--teal);color:var(--teal);background:var(--tint)}\n.prx .res3>div.sel.x{border-color:var(--green);color:#fff;background:color-mix(in srgb,var(--green) 32%,transparent)}\n.prx .meter .mh,.prx .mslider .mh{display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;color:var(--t3);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:3px}\n.prx .meter .ml2,.prx .mslider .ml2{color:var(--t2)}\n.prx .mslider .mh b{font-size:12px;color:var(--gold);text-transform:none;letter-spacing:0}\n.prx .mrow{display:flex;gap:2px}\n.prx .mc{flex:1;text-align:center;padding:7px 0;border-radius:6px;background:var(--bg0);border:1px solid var(--border2);font-size:10px;font-weight:800;color:var(--t2);cursor:pointer;min-width:0}\n.prx .mc:first-child,.prx .mc:last-child{color:color-mix(in srgb,var(--red) 70%,var(--t2))}\n.prx .mc.sel{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}\n.prx .mc.sel.oob{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}\n.prx .mc.on.sel{border-color:var(--green);color:#fff;background:color-mix(in srgb,var(--green) 30%,transparent)}\n.prx .mdiv{width:3px;background:var(--border2);border-radius:2px;margin:0 1px}\n.prx .rng{width:100%;-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:0}\n.prx .rng::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--bg4),var(--tint2),var(--bg4))}\n.prx .rng::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--teal);margin-top:-9px;border:3px solid var(--bg1);box-shadow:var(--glow-teal)}\n.prx .rng::-moz-range-track{height:6px;border-radius:3px;background:var(--bg4)}\n.prx .rng::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--teal);border:3px solid var(--bg1)}\n.prx .mtick{display:flex;justify-content:space-between;font-size:9px;color:var(--t3);margin-top:-3px;padding:0 4px}\n.prx .finput.sm{padding:7px 8px;font-size:15px;border-radius:9px}\n.prx .more{text-align:center;padding:10px 0;border-radius:10px;background:var(--bg0);border:1px solid var(--border2);font-size:13px;font-weight:700;color:var(--t2);cursor:pointer;flex:0 0 38% !important}\n.prx .logb{padding:10px 0 !important;font-size:15px !important;border-radius:10px !important}\n.prx #entry-col{display:flex;flex-direction:column;gap:6px;margin-top:2px}\n.prx .panel{gap:5px}\n.prx .whw{position:relative;height:48px;margin-top:2px;border-radius:8px;background:var(--bg2);overflow:hidden}\n.prx .whw::before{content:'';position:absolute;left:0;right:0;top:12px;height:24px;border-top:1px solid var(--tint2);border-bottom:1px solid var(--tint2);background:var(--tint);pointer-events:none}\n.prx .whw::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--bg2) 0%,transparent 30%,transparent 70%,var(--bg2) 100%)}\n.prx .wh{height:48px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}\n.prx .wh::-webkit-scrollbar{display:none}\n.prx .whp{height:12px}\n.prx .whi{height:24px;line-height:24px;text-align:center;font-size:17px;font-weight:900;letter-spacing:-0.4px;scroll-snap-align:center;font-variant-numeric:tabular-nums;color:var(--t1)}\n.prx .mt.isinf .whi{color:var(--gold)}\n.prx .mt .tg{display:none}\n.prx .mt.isinf .tg{display:inline}\n.prx .mt{padding:4px 4px 4px}\n.prx .srow .stp>div{font-size:12px;padding:6px 0}\n#s-prlog .prx .lanecol svg{max-height:calc(100dvh - 255px);margin:0 auto}\n#s-prlog .prx .lanecol{display:flex;justify-content:center}\n";
 var DATA = null;
 
@@ -447,7 +448,7 @@ function renderDash() {
   h += '<div class="tiny" style="margin-top:8px">' + (S.src === 'games' ? (S.mode === 'spare' ? 'Games: fresh-rack leaves, no-tap excluded.' : 'Games: first balls where you set the boards yourself.') : 'Practice never counts in game stats.') + ' Tap a bar to load it on the lane.</div></div>';
   // actions
   var live = S.sessions.filter(function (s) { return s.Status === 'open'; })[0];
-  h += '<div class="acts"><button class="btn btn-primary" onclick="' + (live ? 'PR.resumeLog(' + live.SessionID + ')' : 'PR.startLog(PR.S.mode)') + '">' + (live ? '\u25b6 Resume log' : '+ Log') + '</button><button class="btn btn-secondary" onclick="PR.openDrill()">Drill</button><button class="btn btn-secondary" onclick="PR.navTo(\'s-hist\');PR.renderHist()">History</button></div>';
+  h += '<div class="acts"><button class="btn btn-primary" onclick="' + (live ? 'PR.resumeLog(' + live.SessionID + ')' : 'PR.startLog(PR.S.mode)') + '">' + (live ? '\u25b6 Resume log' : '+ Log') + '</button><button class="btn btn-secondary" onclick="PR.openDrill()">Routines</button><button class="btn btn-secondary" onclick="PR.navTo(\'s-hist\');PR.renderHist()">History</button></div>';
   // lane
   h += '<div class="card plain" style="padding:10px"><div class="row" style="margin-bottom:8px"><span style="font-size:15px;font-weight:800">Lane</span><span class="sp"></span><span class="tiny">Drag Ft \u00b7 Ac \u00b7 Bp \u00b7 En</span></div>';
   if (S.mode === 'spare') h += '<div class="chips">' + COMMON.map(function (id) { return '<span class="chip' + (LANES.prv.leaveId === id ? ' cur' : '') + '" onclick="PR.setSpareLane(\'prv\',' + id + ');PR.renderDash()">' + miniHTML(LV[id].mask) + esc(leaveName(LV[id])) + (hasStored(id) ? '<small>\u25cf</small>' : '') + '</span>'; }).join('') + '</div>';
@@ -496,7 +497,7 @@ function openZones(key) {
 
 /* ================= DRILLS ================= */
 var DR = null;
-function openDrill() {
+function openCustomDrill() {
   DR = S.mode === 'spare' ? { kind: 'spare', leaves: [10, 7], per: 5, perGame: 2 } : { kind: 'strike', zones: S.zones.slice(0, 2).map(function (z) { return z.id; }), per: 5, ladder: true };
   renderDrill();
 }
@@ -516,7 +517,7 @@ function renderDrill() {
       '<label class="flabel" style="margin-top:8px">Shots each</label>' + stepper('per', 'shots', 1, 20);
   }
   var n = DR.kind === 'spare' ? DR.leaves.length : DR.zones.length;
-  h += '<button class="btn btn-primary" style="margin-top:14px" ' + (n ? '' : 'disabled') + ' onclick="PR.startDrill()">Start drill</button><button class="btn btn-secondary" onclick="PR.closeModal()">Cancel</button>';
+  h += '<button class="btn btn-primary" style="margin-top:14px" ' + (n ? '' : 'disabled') + ' onclick="PR.startDrill()">Start drill</button><button class="btn btn-secondary" onclick="PR.openDrill()">Back</button>';
   openModal(h);
 }
 function zoneById(id) { return S.zones.filter(function (z) { return z.id === id; })[0]; }
@@ -527,7 +528,158 @@ function ladderAdd(f, t) {
 }
 function startDrill() {
   var steps = DR.kind === 'spare' ? DR.leaves.map(function (id, i) { return { leaveId: id, n: DR.per, game: Math.floor(i / DR.perGame) + 1, done: 0 }; }) : DR.zones.map(function (zid, i) { return { zoneId: zid, n: DR.per, game: i + 1, done: 0 }; });
-  closeModal(); startLog(DR.kind, DR.kind === 'spare' ? steps[0].leaveId : null, { steps: steps, i: 0 });
+  closeModal(); startLog(DR.kind, DR.kind === 'spare' ? steps[0].leaveId : null, { routine: 'custom', name: DR.kind === 'spare' ? 'Spare drill' : 'Zone ladder', steps: steps, i: 0 });
+}
+
+/* ================= ROUTINES (v30.273): prebuilt drills ================= */
+/* A routine is a Drill whose steps may carry their own lane (strike) or stance (spare),
+   a goal (strike / target / make), and a rule for moving on (after n shots, on the first hit,
+   or after a run of makes). Entries stay ordinary practice entries. */
+var ROUTINES = [
+  { id: 'arrows', kind: 'strike', name: 'Every-arrow strike', icon: '\u{1F3F9}',
+    desc: 'Get to the pocket from each arrow in turn. You have to change your stance, target and speed so the ball has time to turn in from every angle.',
+    cfg: { per: 5, adv: true, arrows: [5, 10, 15, 20, 25] } },
+  { id: 'mark', kind: 'strike', name: 'Hit your mark', icon: '\u{1F3AF}',
+    desc: 'Same line, repeated. The score is how often the ball crosses your target within one board. Builds a repeatable swing and alignment.',
+    cfg: { per: 10 } },
+  { id: 'speed', kind: 'strike', name: 'Speed ladder', icon: '\u23f1',
+    desc: 'Same line at three speeds: slower, normal, faster. Shows how speed moves your breakpoint and entry. Log mph if you know it.',
+    cfg: { per: 3 } },
+  { id: 'corners', kind: 'spare', name: 'Corner pins', icon: '\u{1F4CD}',
+    desc: 'The two spares that cost the most pins: the 10 and the 7, straight ball, several in a row each.',
+    cfg: { per: 5 } },
+  { id: 'tour', kind: 'spare', name: 'Single-pin tour', icon: '\u{1F504}',
+    desc: 'Every single pin across the deck, one at a time. Make it to move on (three tries each). Teaches cross-lane angles to every board.',
+    cfg: { tries: 3 } },
+  { id: 'sys369', kind: 'spare', name: '3-6-9 system', icon: '\u{1F4D0}',
+    desc: 'Spares on your ball side from your strike line: keep the target, move your feet 3, 6 and 9 boards. One system for half the deck.',
+    cfg: { per: 3 } },
+  { id: 'streak', kind: 'spare', name: 'Make 10 in a row', icon: '\u{1F525}',
+    desc: 'Pick a leave and make it ten times in a row. A miss resets the count. Accuracy through repetition.',
+    cfg: { need: 10 } }
+];
+var RC = null;   /* routine being set up */
+function routineById(id) { return ROUTINES.filter(function (r) { return r.id === id; })[0]; }
+function openDrill() {
+  var list = ROUTINES.filter(function (r) { return r.kind === S.mode; });
+  var h = '<div class="modal-title">' + (S.mode === 'spare' ? 'Spare' : 'Strike') + ' routines</div>' +
+    '<div class="muted" style="margin-bottom:10px">Prebuilt drills. Each one runs in the log form and is saved like any practice.</div>' +
+    list.map(function (r) { return '<div class="ent" onclick="PR.openRoutine(\'' + r.id + '\')"><div style="font-size:24px;width:32px;text-align:center">' + r.icon + '</div><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">' + esc(r.name) + '</div><div class="tiny" style="line-height:1.35">' + esc(r.desc) + '</div></div><span class="tiny">\u203a</span></div>'; }).join('') +
+    '<div class="ent" onclick="PR.openCustomDrill()"><div style="font-size:24px;width:32px;text-align:center">\u{1F6E0}</div><div style="flex:1"><div style="font-weight:800;font-size:15px">Build your own</div><div class="tiny">' + (S.mode === 'spare' ? 'Your leaves, shots each, leaves per game' : 'Your zones in order, shots each (zone ladder)') + '</div></div><span class="tiny">\u203a</span></div>' +
+    '<button class="btn btn-secondary" style="margin-top:12px" onclick="PR.closeModal()">Close</button>';
+  openModal(h);
+}
+function openRoutine(id) {
+  var r = routineById(id); RC = JSON.parse(JSON.stringify(r.cfg)); RC.id = id;
+  if (id === 'streak') RC.leaveId = (LANES.prv && LANES.prv.kind === 'spare') ? LANES.prv.leaveId : 10;
+  renderRoutine();
+}
+function renderRoutine() {
+  var r = routineById(RC.id), steps = routineSteps(RC);
+  var stepper = function (f, lbl, min, max) { return '<div class="step"><b onclick="PR.RC.' + f + '=Math.max(' + min + ',PR.RC.' + f + '-1);PR.renderRoutine()">\u2212</b><span>' + RC[f] + '<small>' + lbl + '</small></span><b onclick="PR.RC.' + f + '=Math.min(' + max + ',PR.RC.' + f + '+1);PR.renderRoutine()">+</b></div>'; };
+  var h = '<div class="modal-title">' + r.icon + ' ' + esc(r.name) + '</div><div class="muted" style="line-height:1.45;margin-bottom:12px">' + esc(r.desc) + '</div>';
+  if (RC.id === 'arrows') {
+    h += '<label class="flabel">Arrows (boards from your side)</label><div class="chips" style="flex-wrap:wrap">' + [5, 10, 15, 20, 25, 30, 35].map(function (b, i) { var on = RC.arrows.indexOf(b) >= 0; return '<span class="chip' + (on ? ' cur' : '') + '" onclick="PR.rcArrow(' + b + ')">' + (i + 1) + ' \u00b7 ' + b + '</span>'; }).join('') + '</div>' +
+      '<label class="flabel">Shots per arrow (most)</label>' + stepper('per', 'shots', 1, 10) +
+      '<div class="row" style="margin-top:10px"><span style="flex:1;font-size:13px">Move on after a strike</span><span class="btn-pill' + (RC.adv ? ' btn-pill-sel' : '') + '" onclick="PR.RC.adv=!PR.RC.adv;PR.renderRoutine()">' + (RC.adv ? '\u2713 Yes' : 'No') + '</span></div>';
+  } else if (RC.id === 'mark' || RC.id === 'speed' || RC.id === 'corners' || RC.id === 'sys369') {
+    h += '<label class="flabel">' + (RC.id === 'mark' ? 'Shots' : 'Shots each') + '</label>' + stepper('per', 'shots', 1, 20);
+    if (RC.id === 'mark' || RC.id === 'speed') h += '<div class="tiny" style="margin-top:8px">Uses the line now on the dashboard lane' + (LANES.prv && LANES.prv.kind === 'strike' ? ' (stance ' + fmtB(LANES.prv.ft) + ', target ' + fmtB(LANES.prv.ac) + ')' : '') + '. Set it there first if you want a different one.</div>';
+  } else if (RC.id === 'tour') {
+    h += '<label class="flabel">Tries per pin</label>' + stepper('tries', 'tries', 1, 5);
+  } else if (RC.id === 'streak') {
+    var l = LV[RC.leaveId];
+    h += '<label class="flabel">Leave</label><div class="lt" onclick="PR.openPicker(\'rc\',function(id){PR.RC.leaveId=id;PR.renderRoutine()})">' + miniHTML(l.mask) + '<b>' + esc(leaveName(l)) + '</b><span class="tiny">change</span></div>' +
+      '<label class="flabel" style="margin-top:10px">Makes in a row</label>' + stepper('need', 'in a row', 3, 25);
+  }
+  h += '<div class="card plain" style="margin-top:12px;padding:10px">' + steps.map(function (st, i) { return '<div class="row" style="padding:3px 0;font-size:13px"><span class="tiny" style="width:22px">' + (i + 1) + '</span><span style="flex:1;font-weight:700">' + esc(st.label) + '</span><span class="tiny">' + stepRule(st) + '</span></div>'; }).join('') + '</div>';
+  h += '<button class="btn btn-primary" style="margin-top:12px" ' + (steps.length ? '' : 'disabled') + ' onclick="PR.startRoutine()">Start</button><button class="btn btn-secondary" onclick="PR.openDrill()">Back</button>';
+  openModal(h);
+}
+function rcArrow(b) { var i = RC.arrows.indexOf(b); if (i >= 0) RC.arrows.splice(i, 1); else { RC.arrows.push(b); RC.arrows.sort(function (x, y) { return x - y; }); } renderRoutine(); }
+function stepRule(st) {
+  if (st.until === 'streak') return st.need + ' in a row';
+  if (st.until === 'hit') return 'until ' + (st.goal === 'strike' ? 'a strike' : 'made') + ' \u00b7 max ' + st.n;
+  return st.n + ' shot' + (st.n === 1 ? '' : 's') + (st.goal === 'target' ? ' \u00b7 score: on target' : '');
+}
+/* typical stance-to-release gap from your entries, else 7 (the ball offset, no drift) */
+function usualGap() { var g = gapStats(); return g ? g.v : BALL_OFFSET; }
+/* strike line for one arrow: breakpoint a bit outside the target, entry in the pocket; stance suggested from the inferred release */
+function arrowLane(T) {
+  var bp = half(Math.max(1, Math.min(T - 1.5, 0.55 * T + 0.5))), bpd = T >= 20 ? 45 : 40;
+  return { style: 'hook', ac: T, bp: bp, bpd: bpd, en: 17.5 };
+}
+function currentStrikeLine() {
+  var v = LANES.prv;
+  if (v && v.kind === 'strike') return { style: v.style, ft: v.ft, ac: v.ac, bp: v.bp, bpd: v.bpd, en: v.en, rel: v.rel };
+  var z = S.zones[0]; return { style: 'hook', ft: z.ft, ac: z.ac, bp: z.bp, bpd: z.bpd || 40, en: z.en || 17.5, rel: null };
+}
+function routineSteps(c) {
+  var out = [];
+  if (c.id === 'arrows') c.arrows.forEach(function (T, i) { out.push({ label: 'Arrow ' + ([5, 10, 15, 20, 25, 30, 35].indexOf(T) + 1) + ' (board ' + T + ')', lane: arrowLane(T), stanceAuto: true, n: c.per, until: c.adv ? 'hit' : 'n', goal: 'strike', game: i + 1, tip: 'Find the pocket from board ' + T + ' at the arrows. Move your feet to get there; change speed if the ball hooks too early or too late.' }); });
+  else if (c.id === 'mark') { var ln = currentStrikeLine(); out.push({ label: 'Target ' + fmtB(ln.ac) + ' (\u00b11 board)', lane: ln, n: c.per, until: 'n', goal: 'target', game: 1, tip: 'Same stance, same target, every shot. Mark Target: On or 0-1 when you hit it.' }); }
+  else if (c.id === 'speed') { var sl = currentStrikeLine(); [['Slower', 'a touch slower than normal'], ['Normal', 'your usual speed'], ['Faster', 'a touch faster than normal']].forEach(function (s, i) { out.push({ label: s[0] + ' \u00b7 ' + fmtB(sl.ft) + '/' + fmtB(sl.ac), lane: sl, n: c.per, until: 'n', goal: 'strike', speedTag: s[0], game: i + 1, tip: 'Throw ' + s[1] + '. Log mph if you can, and watch where the ball breaks and enters.' }); }); }
+  else if (c.id === 'corners') { [10, 7].forEach(function (id, i) { if (LV[id]) out.push({ label: leaveName(LV[id]) + ' pin', leaveId: id, style: 'straight', n: c.per, until: 'n', goal: 'make', game: i + 1 }); }); }
+  else if (c.id === 'tour') { (S.hand === 'right' ? [7, 4, 2, 8, 1, 5, 3, 9, 6, 10] : [10, 6, 3, 9, 1, 5, 2, 8, 4, 7]).forEach(function (p, i) { var l = LVM[1 << (p - 1)]; if (l) out.push({ label: leaveName(l) + ' pin', leaveId: l.id, style: 'straight', n: c.tries, until: 'hit', goal: 'make', game: Math.floor(i / 5) + 1 }); }); }
+  else if (c.id === 'sys369') {
+    var base = strikeBase(), pins = S.hand === 'right' ? [[2, 3], [4, 6], [7, 9]] : [[3, 3], [6, 6], [10, 9]];
+    out.push({ label: 'Head pin (strike line)', leaveId: (LVM[1] || {}).id, style: 'hook', ft: base.ft, ac: base.ac, n: c.per, until: 'n', goal: 'make', game: 1, tip: 'Your strike stance and target.' });
+    pins.forEach(function (pp) { var l = LVM[1 << (pp[0] - 1)]; if (l) out.push({ label: leaveName(l) + ' pin \u00b7 feet ' + pp[1] + ' ' + (S.hand === 'right' ? 'right' : 'left'), leaveId: l.id, style: 'hook', ft: clampB(base.ft - pp[1]), ac: base.ac, n: c.per, until: 'n', goal: 'make', game: 1, tip: 'Same target (' + fmtB(base.ac) + '), feet ' + pp[1] + ' boards toward your ball side.' }); });
+    out = out.filter(function (s) { return s.leaveId; });
+  }
+  else if (c.id === 'streak') out.push({ label: leaveName(LV[c.leaveId]) + ' \u00d7' + c.need + ' in a row', leaveId: c.leaveId, n: c.need * 4, until: 'streak', need: c.need, goal: 'make', game: 1, tip: 'A miss starts the count again. Stops after ' + c.need * 4 + ' shots.' });
+  out.forEach(function (s) { s.done = 0; s.hits = 0; s.run = 0; s.best = 0; });
+  return out;
+}
+function strikeBase() {
+  var lr = DATA.laneRef.odd || { sb: 17, tb: 10 };
+  return { ft: lr.sb + (lr.sbHalf ? 0.5 : 0), ac: lr.tb + (lr.tbHalf ? 0.5 : 0) };
+}
+function startRoutine() {
+  var r = routineById(RC.id), steps = routineSteps(RC); if (!steps.length) return;
+  closeModal();
+  startLog(r.kind, steps[0].leaveId || null, { routine: r.id, name: r.name, steps: steps, i: 0 });
+}
+/* load the lane for a drill step */
+function stepLoad(s, ds) {
+  if (!ds) return;
+  if (s.Type === 'spare') {
+    setSpareLane('prl', ds.leaveId, ds.style || 'straight');
+    var L = LANES.prl;
+    if (ds.ft != null) { L.ft = ds.ft; L.ac = ds.ac; L.src = 'edited'; }
+  } else if (ds.lane) {
+    setStrikeLane('prl', { id: null, ft: ds.lane.ft == null ? 20 : ds.lane.ft, ac: ds.lane.ac, bp: ds.lane.bp, bpd: ds.lane.bpd, en: ds.lane.en }, ds.lane.style || 'hook');
+    var K = LANES.prl; K.rel = ds.lane.rel == null ? null : ds.lane.rel;
+    if (ds.stanceAuto) { var g = geo(K); K.ft = half(clampB(g.rel + usualGap())); }
+    K.src = 'edited'; K.ghost = null;
+  } else setStrikeLane('prl', zoneById(ds.zoneId));
+  if (document.getElementById('dyn-prl')) laneRender('prl');
+}
+function stepName(s, ds) { return ds.label || (s.Type === 'spare' ? leaveName(LV[ds.leaveId]) : (zoneById(ds.zoneId) || {}).name || 'Zone'); }
+function stepMatch(s, ds, x) { return s.Type === 'spare' ? ds.leaveId === x.LeaveID : (ds.lane ? true : ds.zoneId === x.ZoneID); }
+function stepHit(ds, x, s) {
+  if (ds.goal === 'target') return x.TargetMissDir === 'on' || x.TargetMissBand === '0-1';
+  return s.Type === 'spare' ? !!x.Made : x.Result === 'strike';
+}
+/* count an entry against the step; true when the step is finished */
+function stepCount(s, ds, x) {
+  var hit = stepHit(ds, x, s);
+  ds.done++; if (hit) { ds.hits++; ds.run++; ds.best = Math.max(ds.best || 0, ds.run); } else ds.run = 0;
+  x.DrillStep = s.Drill.i; if (ds.speedTag) x.SpeedTag = ds.speedTag; if (ds.goal === 'target') x.TargetHit = hit;
+  if (ds.until === 'hit' && hit) return true;
+  if (ds.until === 'streak' && ds.run >= ds.need) return true;
+  return ds.done >= ds.n;
+}
+function routineTable(s) {
+  if (!s.Drill || !s.Drill.steps) return '';
+  var rows = s.Drill.steps.map(function (st) {
+    var sp = s.Entries.filter(function (x) { return x.DrillStep === s.Drill.steps.indexOf(st) && x.SpeedMph; });
+    var mph = sp.length ? (Math.floor(sp.reduce(function (a, x) { return a + x.SpeedMph; }, 0) * 10 / sp.length) / 10) : null;
+    var res = st.until === 'streak' ? ('best ' + (st.best || 0) + '/' + st.need) : (st.hits + '/' + st.done);
+    var done = st.until === 'streak' ? (st.best || 0) >= st.need : st.until === 'hit' ? st.hits > 0 : st.done >= st.n;
+    return '<tr><td>' + esc(st.label) + '</td><td>' + res + '</td><td>' + (st.done ? pct(st.hits, st.done) + '%' : '\u2014') + '</td><td>' + (mph != null ? mph : '\u2014') + '</td><td>' + (done ? '\u2713' : (st.done ? '\u2026' : '')) + '</td></tr>';
+  }).join('');
+  return '<div style="font-weight:800;font-size:14px;margin:4px 0 6px">' + esc(s.Drill.name || 'Drill') + '</div><table class="t"><tr><th>Step</th><th>' + (s.Type === 'spare' ? 'Made' : 'Hits') + '</th><th>%</th><th>mph</th><th></th></tr>' + rows + '</table><div class="divider"></div>';
 }
 
 /* ================= LOG FORM ================= */
@@ -538,8 +690,8 @@ function startLog(type, leaveId, drill) {
   if (live) { if (live.Type === type && !drill) { resumeLog(live.SessionID); return; } toast('Finish the open log first'); resumeLog(live.SessionID); return; }
   var s = { SessionID: S.ids.session++, Type: type, Started: new Date().toISOString(), Ended: null, Status: 'open', Drill: drill || null, Entries: [], Notes: null, Feel: null, Hand: S.hand };
   S.sessions.push(s); save(); CUR.id = s.SessionID;
-  if (type === 'spare') setSpareLane('prl', leaveId || (LANES.prv && LANES.prv.kind === 'spare' ? LANES.prv.leaveId : 10));
-  else if (drill) setStrikeLane('prl', zoneById(drill.steps[0].zoneId));
+  if (drill) stepLoad(s, drill.steps[0]);
+  else if (type === 'spare') setSpareLane('prl', leaveId || (LANES.prv && LANES.prv.kind === 'spare' ? LANES.prv.leaveId : 10));
   else { var v = LANES.prv; setStrikeLane('prl', v && v.kind === 'strike' ? (v.zoneId ? zoneById(v.zoneId) : { id: null, ft: v.ft, ac: v.ac, bp: v.bp, bpd: v.bpd, en: v.en }) : S.zones[0]); }
   CUR.e = newEntry(); navTo('s-log'); renderLog();
 }
@@ -558,7 +710,8 @@ function renderLog() {
   var ds = drillStep(s);
   if (ds) {
     var tot = s.Drill.steps.reduce(function (a, x) { return a + x.n; }, 0), dn = s.Drill.steps.reduce(function (a, x) { return a + x.done; }, 0);
-    h += '<div class="drill"><div class="row"><span class="pill pill-gold">G' + ds.game + '</span><span style="font-weight:800;font-size:13px">' + esc(s.Type === 'spare' ? leaveName(LV[ds.leaveId]) : zoneById(ds.zoneId).name) + ' ' + ds.done + '/' + ds.n + '</span><span class="sp"></span><span class="tiny" onclick="PR.drillSkip()" style="color:var(--teal)">skip</span></div><div class="pb"><i style="width:' + Math.floor(dn * 100 / tot) + '%"></i></div></div>';
+    var prog = ds.until === 'streak' ? ('run ' + ds.run + '/' + ds.need) : ds.until === 'hit' ? ('try ' + (ds.done + 1) + '/' + ds.n) : (ds.done + '/' + ds.n);
+    h += '<div class="drill"><div class="row"><span class="pill pill-gold">' + (s.Drill.steps.length > 1 ? (s.Drill.i + 1) + '/' + s.Drill.steps.length : 'G' + ds.game) + '</span><span style="font-weight:800;font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(stepName(s, ds)) + '</span><span style="font-size:12px;font-weight:800;color:var(--gold)">' + prog + '</span><span class="tiny" onclick="PR.drillSkip()" style="color:var(--teal);padding-left:6px">skip</span></div><div class="pb"><i style="width:' + Math.floor(s.Drill.i * 100 / s.Drill.steps.length + (ds.n ? Math.min(ds.done, ds.n) * 100 / s.Drill.steps.length / ds.n : 0)) + '%"></i></div>' + (ds.tip && !ds.done ? '<div class="tiny" style="margin-top:5px;line-height:1.35">' + esc(ds.tip) + '</div>' : '') + '</div>';
   }
   if (s.Type === 'spare') h += '<div class="chips">' + COMMON.map(function (id) { return '<span class="chip' + (L.leaveId === id ? ' cur' : '') + '" onclick="PR.setSpareLane(\'prl\',' + id + ');PR.logLeaveChanged()">' + miniHTML(LV[id].mask) + esc(leaveName(LV[id])) + '</span>'; }).join('') + '<span class="chip" onclick="PR.openPicker(\'prl\')">Other\u2026</span></div>';
   else h += '<div class="chips">' + S.zones.map(function (z) { return '<span class="chip' + (L.zoneId === z.id ? ' cur' : '') + '" onclick="PR.setStrikeLane(\'prl\',PR.zoneById(' + z.id + '));PR.logLeaveChanged()">' + esc(z.name) + '</span>'; }).join('') + '</div>';
@@ -607,7 +760,8 @@ function logEntry() {
     x.ZoneID = L.zoneId; x.Result = e.Result; x.PinsLeft = e.Result !== 'strike' && e.PinsLeft ? pinsOf(e.PinsLeft) : null;
     x.TargetMissDir = t.dir; x.TargetMissBand = t.band; x.BpMissDir = b.dir; x.BpMissBand = b.band; x.OutOfBounds = t.band === '2+' || b.band === '2+'; x.EntryBoard = e.EntryBoard;
   }
-  if (ds && (s.Type === 'spare' ? ds.leaveId === x.LeaveID : ds.zoneId === x.ZoneID)) { x.DrillStep = s.Drill.i; ds.done++; }
+  var stepDone = false;
+  if (ds && stepMatch(s, ds, x)) stepDone = stepCount(s, ds, x);
   s.Entries.push(x);
   var ok = s.Type === 'spare' ? x.Made : x.Result === 'strike';
   var sh = function (dir, band) { return (dir === 'L' || dir === 'R') ? sideSign(dir) * bandMid(band) : 0; };
@@ -617,14 +771,14 @@ function logEntry() {
   if (x.MoveTarget) { L.ac = clampB(L.ac + (S.hand === 'right' ? 1 : -1) * x.MoveTarget); moved = true; }
   if (moved) L.src = 'edited';
   var msg = (ok ? '\u2713 ' : '\u2717 ') + 'Entry ' + s.Entries.length + (x.OutOfBounds ? ' \u00b7 out of bounds' : '') + (moved ? ' \u00b7 lane moved' : '');
-  if (ds && ds.done >= ds.n) {
+  if (ds && stepDone) {
     s.Drill.i++; var nx = drillStep(s);
-    if (nx) { if (s.Type === 'spare') setSpareLane('prl', nx.leaveId); else setStrikeLane('prl', zoneById(nx.zoneId)); msg = 'Step done \u00b7 next: ' + (s.Type === 'spare' ? leaveName(LV[nx.leaveId]) : zoneById(nx.zoneId).name) + (nx.game !== ds.game ? ' (game ' + nx.game + ')' : ''); act = null; }
-    else msg = 'Drill complete';
+    if (nx) { stepLoad(s, nx); msg = (ds.until === 'streak' ? 'Done: ' + ds.need + ' in a row' : ds.until === 'hit' && ds.hits ? '\u2713 Got it' : 'Step done') + ' \u00b7 next: ' + stepName(s, nx) + (nx.game !== ds.game && s.Drill.routine === 'custom' ? ' (game ' + nx.game + ')' : ''); act = null; }
+    else msg = (s.Drill.name || 'Drill') + ' complete';
   }
   save(); CUR.e = newEntry(); LANES.prl.actual = act; renderLog(); toast(msg);
 }
-function drillSkip() { var s = curSess(); s.Drill.i++; var nx = drillStep(s); if (nx) { if (s.Type === 'spare') setSpareLane('prl', nx.leaveId); else setStrikeLane('prl', zoneById(nx.zoneId)); } save(); logLeaveChanged(); }
+function drillSkip() { var s = curSess(); s.Drill.i++; var nx = drillStep(s); if (nx) stepLoad(s, nx); save(); logLeaveChanged(); }
 function entRow(x, type) {
   var ok = type === 'spare' ? x.Made : x.Result === 'strike';
   var nm = type === 'spare' ? miniHTML(LV[x.LeaveID].mask) + ' <b>' + esc(leaveName(LV[x.LeaveID])) + '</b>' : '<b>' + esc({ strike: 'Strike', pocket: 'Pocket', light: 'Light', high: 'High', brooklyn: 'Brooklyn', miss: 'Missed' }[x.Result]) + '</b>';
@@ -656,7 +810,7 @@ function openFinish() { var s = curSess(); FIN = { notes: s.Notes || '', feel: s
 function renderFinish() {
   var s = curSess(), L = LANES.prl, st = sessGroups(s);
   var canStore = L.src === 'edited';
-  openModal('<div class="modal-title">Finish ' + (s.Type === 'spare' ? 'spare' : 'strike') + ' log</div>' + groupsTable(s, st) +
+  openModal('<div class="modal-title">Finish ' + (s.Type === 'spare' ? 'spare' : 'strike') + ' log</div>' + routineTable(s) + groupsTable(s, st) +
     (canStore ? '<div class="row" style="margin-top:12px;padding:10px;border:1px solid var(--border2);border-radius:12px"><div style="flex:1;font-size:13px"><b>' + (s.Type === 'spare' ? 'Store the current markers for ' + esc(leaveName(LV[L.leaveId])) : 'Save the current line as a zone') + '</b><div class="tiny">Ft ' + fmtB(L.ft) + ' \u00b7 Ac ' + fmtB(L.ac) + (L.style !== 'straight' ? ' \u00b7 Bp ' + fmtB(L.bp) + ' @ ' + L.bpd : '') + ' \u00b7 En ' + fmtB(L.en) + '</div></div><span class="btn-pill' + (FIN.store ? ' btn-pill-sel' : '') + '" onclick="PR.FIN.store=!PR.FIN.store;PR.renderFinish()">' + (FIN.store ? '\u2713 Yes' : 'No') + '</span></div>' : '') +
     '<label class="flabel" style="margin-top:14px">How did it go?</label><div class="seg">' + [1, 2, 3, 4, 5].map(function (n) { return '<div class="' + (FIN.feel === n ? 'sel' : '') + '" onclick="PR.FIN.feel=' + n + ';PR.renderFinish()">' + n + '</div>'; }).join('') + '</div>' +
     '<label class="flabel" style="margin-top:12px">Session notes</label><textarea class="finput" style="min-height:100px" placeholder="What worked, what to work on" oninput="PR.FIN.notes=this.value">' + esc(FIN.notes) + '</textarea>' +
@@ -696,14 +850,14 @@ function renderHist() {
   if (!ss.length) h += '<div class="empty">No practice logged yet.</div>';
   ss.forEach(function (s) {
     var n = s.Entries.length, ok = s.Entries.filter(function (x) { return s.Type === 'spare' ? x.Made : x.Result === 'strike'; }).length, st = sessGroups(s);
-    h += '<div class="card card-tap" style="border-left-color:' + (s.Type === 'spare' ? 'var(--teal)' : 'var(--gold)') + '" onclick="PR.CUR.det=' + s.SessionID + ';PR.navTo(\'s-det\');PR.renderDet()"><div class="row"><div style="flex:1;min-width:0"><div class="row" style="gap:6px"><span style="font-weight:800">' + new Date(s.Started).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</span><span class="pill ' + (s.Type === 'spare' ? 'pill-teal' : 'pill-gold') + '">' + s.Type.toUpperCase() + '</span>' + (s.Drill ? '<span class="pill pill-dim">DRILL</span>' : '') + (s.Status === 'open' ? '<span class="pill pill-red">OPEN</span>' : '') + '</div><div class="tiny" style="margin-top:4px">' + esc(st.slice(0, 4).map(function (b) { return b.name + ' ' + b.ok + '/' + b.n; }).join(' \u00b7 ')) + '</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:900;color:var(--teal)">' + (n ? pct(ok, n) + '%' : '\u2014') + '</div><div class="tiny">' + ok + '/' + n + '</div></div></div></div>';
+    h += '<div class="card card-tap" style="border-left-color:' + (s.Type === 'spare' ? 'var(--teal)' : 'var(--gold)') + '" onclick="PR.CUR.det=' + s.SessionID + ';PR.navTo(\'s-det\');PR.renderDet()"><div class="row"><div style="flex:1;min-width:0"><div class="row" style="gap:6px"><span style="font-weight:800">' + new Date(s.Started).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</span><span class="pill ' + (s.Type === 'spare' ? 'pill-teal' : 'pill-gold') + '">' + s.Type.toUpperCase() + '</span>' + (s.Drill ? '<span class="pill pill-dim">' + esc((s.Drill.name || 'Drill').toUpperCase()) + '</span>' : '') + (s.Status === 'open' ? '<span class="pill pill-red">OPEN</span>' : '') + '</div><div class="tiny" style="margin-top:4px">' + esc(st.slice(0, 4).map(function (b) { return b.name + ' ' + b.ok + '/' + b.n; }).join(' \u00b7 ')) + '</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:900;color:var(--teal)">' + (n ? pct(ok, n) + '%' : '\u2014') + '</div><div class="tiny">' + ok + '/' + n + '</div></div></div></div>';
   });
   document.getElementById('pr-hist-root').innerHTML = h;
 }
 function renderDet() {
   var s = S.sessions.filter(function (x) { return x.SessionID === CUR.det; })[0]; if (!s) return;
-  var h = '<div class="card" style="border-left-color:' + (s.Type === 'spare' ? 'var(--teal)' : 'var(--gold)') + '"><div style="font-size:18px;font-weight:900">' + new Date(s.Started).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + '</div><div class="muted">' + (s.Type === 'spare' ? 'Spare' : 'Strike') + ' practice' + (s.Drill ? ' \u00b7 drill' : '') + (s.Feel ? ' \u00b7 felt ' + s.Feel + '/5' : '') + '</div></div>';
-  h += '<div class="card plain">' + groupsTable(s, sessGroups(s)) + '</div>';
+  var h = '<div class="card" style="border-left-color:' + (s.Type === 'spare' ? 'var(--teal)' : 'var(--gold)') + '"><div style="font-size:18px;font-weight:900">' + new Date(s.Started).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + '</div><div class="muted">' + (s.Type === 'spare' ? 'Spare' : 'Strike') + ' practice' + (s.Drill ? ' \u00b7 ' + esc(s.Drill.name || 'drill') : '') + (s.Feel ? ' \u00b7 felt ' + s.Feel + '/5' : '') + '</div></div>';
+  h += '<div class="card plain">' + routineTable(s) + groupsTable(s, sessGroups(s)) + '</div>';
   if (s.Notes) h += '<div class="card plain"><label class="flabel">Session notes</label><div style="font-size:14px;line-height:1.5;white-space:pre-wrap;user-select:text;-webkit-user-select:text">' + esc(s.Notes) + '</div></div>';
   h += '<div class="card plain"><div style="font-size:15px;font-weight:800">Entries</div>' + (s.Entries.length ? s.Entries.slice().reverse().map(function (x) { return entRow(x, s.Type); }).join('') : '<div class="tiny">None</div>') + '</div>';
   h += (s.Status === 'open' ? '<button class="btn btn-primary" onclick="PR.resumeLog(' + s.SessionID + ')">Resume log</button>' : '') +
@@ -913,6 +1067,18 @@ PR.renderPicker = renderPicker;
 PR.pickerUse = pickerUse;
 PR.openZones = openZones;
 PR.openDrill = openDrill;
+PR.openCustomDrill = openCustomDrill;
+PR.openRoutine = openRoutine;
+PR.renderRoutine = renderRoutine;
+PR.rcArrow = rcArrow;
+PR.startRoutine = startRoutine;
+PR.routineById = routineById;
+PR.stepLoad = stepLoad;
+PR.routineTable = routineTable;
+PR.routineSteps = routineSteps;
+PR.arrowLane = arrowLane;
+PR.usualGap = usualGap;
+Object.defineProperty(PR, 'RC', { get: function () { return RC; }, set: function (v) { RC = v; } });
 PR.renderDrill = renderDrill;
 PR.zoneById = zoneById;
 PR.ladderAdd = ladderAdd;
