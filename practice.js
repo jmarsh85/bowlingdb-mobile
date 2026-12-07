@@ -7,7 +7,8 @@
    Loaded by index.html as practice.js?v=APP_VERSION on first use of the tab. */
 (function (root) {
 'use strict';
-var PRACTICE_VERSION = 'v30.276';
+var PRACTICE_VERSION = 'v30.277';
+   // v30.277: pins on the bowlers' 5-board convention (10:5, 6:10, 3/9:15, 1/5:20, 2/8:25, 4:30, 7:35); 'between two pins' highlight when entry splits two standing pins one pin position apart
    // v30.276: pin deck drawn with stretched row spacing (true boards and pin width, rows spread so pins never overlap), pin numbers, aligned-pin strip when entry is on a pin's centre; 0 deg button renamed; angle row wraps
    // v30.275: glow filter fixed for straight lines, true pin size/spacing, colour shows what is being moved, Default / Straight buttons, drift estimate + likely stance marker, every leave in the picker and chart
    // v30.274: setups (several lines per leave / strike zone, with records), Compare setups, Breakpoint ladder, Spare pressure round + personal best, routine trends, full-rack mode for the single-pin tour
@@ -33,7 +34,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 /* ================= lookups ================= */
 var LV = {}, LVM = {};
 var BALL = {};
-var PIN_RH = { 1: 20, 2: 25.6, 3: 14.4, 4: 31.3, 5: 20, 6: 8.7, 7: 36.9, 8: 25.6, 9: 14.4, 10: 3.1 };  // RH boards, from the right
+var PIN_RH = { 1: 20, 2: 25, 3: 15, 4: 30, 5: 20, 6: 10, 7: 35, 8: 25, 9: 15, 10: 5 };  // RH boards, from the right: the 5-board convention bowlers target by (physical centres are 3.1 / 8.7 / 14.4 / 20 / 25.6 / 31.3 / 36.9)
 var PIN_ROW = { 1: 0, 2: 1, 3: 1, 4: 2, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 3 };
 var COMMON_IDS = [10, 7, 6, 3, 52, 67, 80, 51, 44, 46, 2, 4], COMMON = [];
 function pinBoard(p) { return S.hand === 'right' ? PIN_RH[p] : 40 - PIN_RH[p]; }   // boards counted from the bowler's own side
@@ -140,16 +141,17 @@ function drawLane(key) {
   [3, 5, 10, 15, 20, 25, 30, 35, 37].forEach(function (db) { [3, 12, 15].forEach(function (f) { h += '<circle cx="' + bx(db) + '" cy="' + (FOULY + f * FTU) + '" r="3" fill="rgba(0,0,0,0.5)"/>'; }); });
   [10, 20, 30, 40, 50].forEach(function (f) { h += '<text x="' + (LX0 + 4) + '" y="' + (dy(f) + 4) + '" font-size="13" fill="rgba(255,255,255,0.28)" font-family="-apple-system,sans-serif" font-weight="700">' + f + '</text>'; });
   // pin deck: board positions and pin width are true; the rows are spread (true gap 10.4 in would draw them on top of each other on this compressed lane)
-  var aligned = alignedPins(L, g);
-  aligned.forEach(function (p) { var ax = bx(pinBoard(p)); h += '<rect x="' + (ax - BW / 2) + '" y="0" width="' + BW + '" height="' + FOULY + '" fill="rgba(255,213,74,0.20)"/><line x1="' + ax + '" y1="0" x2="' + ax + '" y2="' + FOULY + '" stroke="rgba(255,213,74,0.55)" stroke-width="1.5" stroke-dasharray="6 6"/>'; });
+  var ds = deckState(L, g), aligned = ds ? ds.pins : [], dcol = ds && ds.type === 'between' ? '#5EEAD4' : '#FFD54A', dfill = ds && ds.type === 'between' ? 'rgba(94,234,212,0.16)' : 'rgba(255,213,74,0.20)';
+  if (ds && ds.type === 'on') { var ax = bx(ds.boards[0]); h += '<rect x="' + (ax - BW / 2) + '" y="0" width="' + BW + '" height="' + FOULY + '" fill="' + dfill + '"/><line x1="' + ax + '" y1="0" x2="' + ax + '" y2="' + FOULY + '" stroke="rgba(255,213,74,0.55)" stroke-width="1.5" stroke-dasharray="6 6"/>'; }
+  if (ds && ds.type === 'between') { var x1 = bx(ds.boards[0]), x2 = bx(ds.boards[1]), xl = Math.min(x1, x2), xr = Math.max(x1, x2); h += '<rect x="' + xl + '" y="0" width="' + (xr - xl) + '" height="' + FOULY + '" fill="' + dfill + '"/>' + [xl, xr].map(function (x) { return '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + FOULY + '" stroke="rgba(94,234,212,0.55)" stroke-width="1.5" stroke-dasharray="6 6"/>'; }).join(''); }
   h += '<rect x="' + LX0 + '" y="' + (Y60 - 3 * PIN_ROW_U - PIN_R - 10) + '" width="' + (39 * BW) + '" height="' + (3 * PIN_ROW_U + 2 * PIN_R + 20) + '" fill="rgba(255,255,255,0.03)"/>';
   for (var p = 1; p <= 10; p++) {
     var px = bx(pinBoard(p)), py = Y60 - PIN_ROW[p] * PIN_ROW_U, on = L.mask == null || (L.mask & (1 << (p - 1))), al = aligned.indexOf(p) >= 0;
-    if (al) h += '<circle cx="' + px + '" cy="' + py + '" r="' + (PIN_R + 6) + '" fill="none" stroke="#FFD54A" stroke-width="4" filter="url(#gl-' + key + ')"/>';
+    if (al) h += '<circle cx="' + px + '" cy="' + py + '" r="' + (PIN_R + 6) + '" fill="none" stroke="' + dcol + '" stroke-width="4" filter="url(#gl-' + key + ')"/>';
     h += on ? '<circle cx="' + px + '" cy="' + py + '" r="' + PIN_R + '" fill="#F3EBD3" stroke="' + (L.mask != null ? 'var(--gold)' : 'rgba(0,0,0,0.35)') + '" stroke-width="' + (L.mask != null ? 3 : 1.5) + '"/><text x="' + px + '" y="' + (py + 6) + '" font-size="17" font-weight="800" fill="#6b5a3a" text-anchor="middle" font-family="-apple-system,sans-serif">' + p + '</text>'
       : '<circle cx="' + px + '" cy="' + py + '" r="' + (PIN_R - 2) + '" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" stroke-dasharray="3 3"/>';
   }
-  if (aligned.length) { var tx = bx(pinBoard(aligned[0])), left = tx > VBW / 2; h += '<text x="' + (tx + (left ? -PIN_R - 10 : PIN_R + 10)) + '" y="' + (Y60 - 3 * PIN_ROW_U - PIN_R + 4) + '" font-size="19" font-weight="800" fill="#FFD54A" text-anchor="' + (left ? 'end' : 'start') + '" font-family="-apple-system,sans-serif" stroke="#0b0c0e" stroke-width="4" paint-order="stroke">On ' + aligned.join('-') + ' pin</text>'; }
+  if (ds) { var ord = aligned.slice().sort(function (p, q) { return p - q; }), tb = ds.type === 'on' ? ds.boards[0] : (ds.boards[0] + ds.boards[1]) / 2, tx = bx(tb), left = tx > VBW / 2, lab = ds.type === 'on' ? 'On ' + ord.join('-') + ' pin' : 'Between ' + ord.join('-'); h += '<text x="' + (tx + (left ? -PIN_R - 10 : PIN_R + 10) * (ds.type === 'on' ? 1 : 0)) + '" y="' + (Y60 - 3 * PIN_ROW_U - PIN_R - 14) + '" font-size="19" font-weight="800" fill="' + dcol + '" text-anchor="' + (ds.type === 'on' ? (left ? 'end' : 'start') : 'middle') + '" font-family="-apple-system,sans-serif" stroke="#0b0c0e" stroke-width="4" paint-order="stroke">' + lab + '</text>'; }
   if (L.ghost) h += '<path d="' + pathD(geo(L.ghost)) + '" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-dasharray="10 8"/>';
   if (L.actual) h += '<path d="' + pathD(geo(L.actual)) + '" fill="none" stroke="' + (L.actual.ok ? '#3DDC84' : 'var(--red)') + '" stroke-width="4" stroke-dasharray="12 8" opacity="0.9"/>';
   // walk: stance -> slide foot, then the ball offset to the release point
@@ -894,6 +896,18 @@ function legendHTML() {
   return '<span class="tiny" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + HL_COL.all + '"></i> whole</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + HL_COL.launch + '"></i> arrows</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + HL_COL.down + '"></i> pins</span></span>';
 }
 /* Default: the stored markers (or the loaded setup); Straight: straight down the target board, 0 degrees */
+/* what the entry lines up with: 'on' a standing pin's board, or 'between' two standing pin boards one pin position (5 boards) apart */
+var SPLIT_SPAN = 5;
+function deckState(L, g) {
+  if (g.en == null) return null;
+  var on = alignedPins(L, g); if (on.length) return { type: 'on', pins: on, boards: [pinBoard(on[0])] };
+  var std = []; for (var p = 1; p <= 10; p++) if (L.mask == null || (L.mask & (1 << (p - 1)))) std.push(p);
+  var lo = null, hi = null;
+  std.forEach(function (p) { var b = pinBoard(p); if (b < g.en && (lo == null || b > lo)) lo = b; if (b > g.en && (hi == null || b < hi)) hi = b; });
+  if (lo == null || hi == null || hi - lo > SPLIT_SPAN + 0.01) return null;
+  var pins = std.filter(function (p) { var b = pinBoard(p); return b === lo || b === hi; });
+  return { type: 'between', pins: pins, boards: [lo, hi] };
+}
 /* standing pins whose centre the entry board is on (within half a board) */
 function alignedPins(L, g) {
   var out = []; if (g.en == null) return out;
@@ -1279,6 +1293,7 @@ PR.pathD = pathD;
 PR.laneHTML = laneHTML;
 PR.drawLane = drawLane;
 PR.alignedPins = alignedPins;
+PR.deckState = deckState;
 PR.laneSync = laneSync;
 PR.renderPanel = renderPanel;
 PR.wheelVals = wheelVals;
