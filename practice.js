@@ -7,7 +7,8 @@
    Loaded by index.html as practice.js?v=APP_VERSION on first use of the tab. */
 (function (root) {
 'use strict';
-var PRACTICE_VERSION = 'v30.274';
+var PRACTICE_VERSION = 'v30.275';
+   // v30.275: glow filter fixed for straight lines, true pin size/spacing, colour shows what is being moved, Default / Straight buttons, drift estimate + likely stance marker, every leave in the picker and chart
    // v30.274: setups (several lines per leave / strike zone, with records), Compare setups, Breakpoint ladder, Spare pressure round + personal best, routine trends, full-rack mode for the single-pin tour
    // v30.273: prebuilt routines (every-arrow strike, hit your mark, speed ladder, corner pins, single-pin tour, 3-6-9, make 10 in a row)   // v30.272: dashboard + Log / Resume and the zone list call PR.* (were undefined globals)
 var PR_CSS = ".prx{--tint:color-mix(in srgb,var(--teal) 15%,transparent);--tint2:color-mix(in srgb,var(--teal) 35%,transparent)}\n.prx .hdr-act{font-size:13px;font-weight:700;color:var(--teal);padding:6px 10px;border-radius:10px;border:1px solid var(--tint2);cursor:pointer}\n.prx .sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}\n.prx .sec-title{font-size:22px;font-weight:900;letter-spacing:-0.8px}\n.prx .card{background:var(--bg2);border-radius:16px;border:1px solid var(--border1);border-left:3px solid var(--teal);padding:14px;margin-bottom:10px}\n.prx .card.plain{border-left:1px solid var(--border1)}\n.prx .card-tap{cursor:pointer}\n.prx .card-tap:active{transform:scale(0.985);background:var(--bg3)}\n.prx .btn{display:flex;align-items:center;justify-content:center;width:100%;padding:14px 18px;border-radius:14px;border:none;font-size:15px;font-weight:700;cursor:pointer;gap:6px;font-family:inherit}\n.prx .btn:active{transform:scale(0.97);opacity:0.85}\n.prx .btn+.btn{margin-top:8px}\n.prx .btn-primary{background:linear-gradient(135deg,color-mix(in srgb,var(--teal) 70%,#000),var(--teal));color:#fff;box-shadow:var(--glow-teal)}\n.prx .btn-primary[disabled]{opacity:0.35;box-shadow:none}\n.prx .btn-secondary{background:var(--bg2);color:var(--t1);border:1px solid var(--border2)}\n.prx .btn-ghost{background:transparent;color:var(--teal);border:1.5px solid var(--tint2)}\n.prx .btn-danger{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 35%,transparent)}\n.prx .btn-sm{width:auto;padding:8px 12px;font-size:13px;border-radius:10px}\n.prx .btn-pill{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;background:var(--bg2);border:1px solid var(--border2);color:var(--t2);white-space:nowrap}\n.prx .btn-pill:active{transform:scale(0.96)}\n.prx .btn-pill-sel{background:color-mix(in srgb,var(--purple) 18%,transparent);border-color:var(--purple);color:var(--purple);font-weight:700}\n.prx .flabel{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin-bottom:6px}\n.prx .finput{width:100%;background:var(--bg0);border:1.5px solid var(--border2);border-radius:12px;padding:11px 12px;color:var(--t1);font-size:16px;outline:none;-webkit-appearance:none;font-family:inherit;user-select:text;-webkit-user-select:text}\n.prx .finput:focus{border-color:var(--teal)}\n.prx textarea.finput{resize:none;min-height:64px}\n.prx select.finput{padding:9px 32px 9px 10px;font-size:15px;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238e4af5' stroke-width='1.5' fill='none'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 10px center}\n.prx .pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:0.4px;white-space:nowrap}\n.prx .pill-teal{background:var(--tint);color:var(--teal);border:1px solid var(--tint2)}\n.prx .pill-gold{background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}\n.prx .pill-red{background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 28%,transparent)}\n.prx .pill-dim{background:var(--bg3);color:var(--t2);border:1px solid var(--border2)}\n.prx .divider{height:1px;background:var(--border1);margin:12px 0}\n.prx .muted{color:var(--t2);font-size:12px}\n.prx .tiny{color:var(--t3);font-size:11px}\n.prx .row{display:flex;align-items:center;gap:8px}\n.prx .sp{flex:1}\n.prx .empty{text-align:center;padding:26px 16px;color:var(--t3);font-size:13px}\n.prx .seg{display:flex;background:var(--bg0);border:1px solid var(--border2);border-radius:11px;padding:3px;gap:3px}\n.prx .seg>div{flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-size:13px;font-weight:700;color:var(--t2);cursor:pointer;white-space:nowrap}\n.prx .seg>div.sel{background:var(--tint);color:var(--teal);box-shadow:inset 0 0 0 1px var(--tint2)}\n.prx .seg>div.sel.good{background:color-mix(in srgb,var(--green) 26%,transparent);color:#fff;box-shadow:inset 0 0 0 1px var(--green)}\n.prx .seg>div.sel.bad{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 50%,transparent)}\n.prx .seg.big>div{padding:12px 4px;font-size:15px}\n.prx .seg.sm>div{padding:6px 2px;font-size:12px}\n.prx .strip{display:flex;background:var(--bg2);border:1px solid var(--border1);border-radius:14px;padding:8px 4px;margin-bottom:10px}\n.prx .strip>div{flex:1;text-align:center}\n.prx .strip .v{font-size:19px;font-weight:900;color:var(--teal);line-height:1.1}\n.prx .strip .k{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:1px;text-transform:uppercase}\n.prx .pin-stage{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 0}\n.prx .pin-row{display:flex;gap:9px;justify-content:center}\n.prx .pin-btn{width:50px;height:50px;border-radius:50%;border:1.5px solid var(--pin-border-base);background:var(--pin-base);color:var(--bg4);font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 2px 5px rgba(0,0,0,0.5);font-family:inherit}\n.prx .pin-btn.L{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--gold);box-shadow:0 0 16px color-mix(in srgb,var(--gold) 28%,transparent)}\n.prx .pin-btn.S{border-color:var(--pin-border-stand);background:rgba(255,255,255,0.08);color:var(--t1)}\n.prx .pin-btn.B{opacity:0.22;cursor:default}\n.prx .pin-btn:not(.B):active{transform:scale(0.86)}\n.prx .pin-stage.sm .pin-btn{width:34px;height:34px;font-size:12px}\n.prx .pin-stage.sm .pin-row{gap:7px}\n.prx .pin-stage.sm{gap:5px}\n.prx .mini{display:inline-flex;flex-direction:column;gap:2px;vertical-align:middle;flex-shrink:0}\n.prx .mini span{display:flex;gap:2px;justify-content:center}\n.prx .mini i{width:6px;height:6px;border-radius:50%;background:var(--bg4);display:block}\n.prx .mini i.on{background:var(--gold);box-shadow:0 0 4px var(--gold)}\n.prx .mini.lg i{width:10px;height:10px}\n.prx .mini.lg,.prx .mini.lg span{gap:3px}\n.prx .bars{display:flex;flex-direction:column;gap:4px}\n.prx .bar{display:grid;grid-template-columns:84px 1fr 60px;align-items:center;gap:8px;padding:7px 6px;border-radius:10px;cursor:pointer;border:1px solid transparent}\n.prx .bar:active{background:var(--bg3)}\n.prx .bar.sel{background:var(--tint);border-color:var(--tint2)}\n.prx .bar .nm{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden}\n.prx .bar .tr{height:14px;background:var(--bg0);border-radius:7px;overflow:hidden;position:relative}\n.prx .bar .fl{height:100%;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--teal) 55%,#000),var(--teal));transition:width 0.5s ease}\n.prx .bar .vol{position:absolute;right:0;top:0;bottom:0;background:color-mix(in srgb,var(--gold) 55%,transparent);width:3px}\n.prx .bar .pc{text-align:right;line-height:1.05}\n.prx .bar .pc b{font-size:15px;font-weight:900;color:var(--teal)}\n.prx .bar .pc small{display:block;font-size:10px;color:var(--t3);font-weight:600}\n.prx .acts{display:flex;gap:8px;margin-bottom:10px}\n.prx .acts .btn{padding:12px 6px;font-size:14px}\n.prx .lanesec{display:flex;gap:8px;align-items:flex-start}\n.prx .lanecol{flex:0 0 47%;position:relative;border-radius:12px;overflow:hidden;background:#0a0b0d;border:1px solid var(--border1)}\n.prx .lanecol svg{display:block;width:100%;height:auto;touch-action:pan-y}\n.prx .panel{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}\n.prx .tile{background:var(--bg0);border:1px solid var(--border2);border-radius:12px;padding:8px 9px}\n.prx .tile .tl{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:1px;color:var(--t3);text-transform:uppercase}\n.prx .tile .tl i{width:9px;height:9px;border-radius:50%;display:inline-block}\n.prx .tile .tv{display:flex;align-items:center;justify-content:space-between;margin-top:3px}\n.prx .tile .tv span{font-size:24px;font-weight:900;letter-spacing:-0.6px;line-height:1}\n.prx .tile .tv span small{font-size:11px;color:var(--t3);font-weight:700;letter-spacing:0}\n.prx .tile .tv b{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--bg2);color:var(--teal);font-size:18px;cursor:pointer;border:1px solid var(--border2);flex-shrink:0}\n.prx .tile .tv b:active{background:var(--tint)}\n.prx .tile .sub{font-size:10px;color:var(--t3);margin-top:3px}\n.prx .leave-tile{display:flex;align-items:center;gap:9px;cursor:pointer}\n.prx .leave-tile .nm{font-size:22px;font-weight:900;letter-spacing:-0.6px;line-height:1}\n.prx .angles{display:flex;gap:6px}\n.prx .angles>div{flex:1;background:var(--bg0);border:1px solid var(--border2);border-radius:10px;padding:6px 4px;text-align:center}\n.prx .angles .v{font-size:16px;font-weight:900;color:var(--gold)}\n.prx .angles .k{font-size:9px;color:var(--t3);font-weight:700;letter-spacing:0.8px;text-transform:uppercase}\n.prx .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}\n.prx .chips::-webkit-scrollbar{display:none}\n.prx .chip{flex-shrink:0;padding:7px 10px;border-radius:10px;background:var(--bg2);border:1px solid var(--border2);font-size:13px;font-weight:800;color:var(--t2);cursor:pointer;display:flex;gap:6px;align-items:center}\n.prx .chip.cur{border-color:var(--teal);color:var(--teal);background:var(--tint)}\n.prx .chip small{font-size:10px;color:var(--t3);font-weight:600}\n.prx .kv{display:grid;grid-template-columns:84px 1fr;gap:9px 10px;align-items:center}\n.prx .kv>*{min-width:0}\n.prx .kv>label{font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--t3)}\n.prx .step{display:flex;align-items:center;background:var(--bg0);border:1px solid var(--border2);border-radius:10px;overflow:hidden;margin-top:6px}\n.prx .step b{width:40px;height:34px;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--teal);cursor:pointer;font-weight:500;flex-shrink:0}\n.prx .step span{flex:1;text-align:center;font-size:15px;font-weight:800;white-space:nowrap}\n.prx .step span small{font-size:10px;color:var(--t3);margin-left:3px}\n.prx .thumbs{display:flex;gap:8px}\n.prx .thumbs>div{flex:1;text-align:center;padding:10px 0;border-radius:12px;background:var(--bg0);border:1.5px solid var(--border2);font-size:24px;cursor:pointer;filter:grayscale(1);opacity:0.6}\n.prx .thumbs>div.sel{filter:none;opacity:1;border-color:var(--teal);background:var(--tint)}\n.prx .thumbs>div.sel.dn{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}\n.prx .big2{display:flex;gap:8px}\n.prx .big2 .btn{padding:15px 8px;font-size:16px}\n.prx .made{background:var(--bg0);border:1.5px solid var(--border2);color:var(--t2)}\n.prx .made.sel{background:color-mix(in srgb,var(--green) 30%,transparent);border-color:var(--green);color:#fff;box-shadow:0 0 16px color-mix(in srgb,var(--green) 40%,transparent)}\n.prx .miss{background:var(--bg0);border:1.5px solid var(--border2);color:var(--t2)}\n.prx .miss.sel{background:color-mix(in srgb,var(--red) 16%,transparent);border-color:var(--red);color:var(--red)}\n.prx .res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}\n.prx .res>div{text-align:center;padding:10px 2px;border-radius:10px;background:var(--bg0);border:1.5px solid var(--border2);font-size:13px;font-weight:800;color:var(--t2);cursor:pointer}\n.prx .res>div.sel{border-color:var(--teal);color:var(--teal);background:var(--tint)}\n.prx .res>div.sel.x{border-color:var(--green);color:#fff;background:color-mix(in srgb,var(--green) 30%,transparent)}\n.prx .drill{background:color-mix(in srgb,var(--gold) 8%,transparent);border:1px solid color-mix(in srgb,var(--gold) 28%,transparent);border-radius:12px;padding:10px 12px;margin-bottom:10px}\n.prx .drill .pb{height:6px;background:var(--bg0);border-radius:3px;overflow:hidden;margin-top:7px}\n.prx .drill .pb i{display:block;height:100%;background:var(--gold)}\n.prx .ent{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border1);cursor:pointer}\n.prx .ent:last-child{border-bottom:none}\n.prx .dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0}\n.prx .dot.y{background:color-mix(in srgb,var(--green) 32%,transparent);color:#fff;border:1px solid var(--green)}\n.prx .dot.n{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 45%,transparent)}\n.prx table.t{width:100%;border-collapse:collapse;font-size:13px}\n.prx table.t th{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--t3);text-align:right;padding:4px;font-weight:700}\n.prx table.t th:first-child,.prx table.t td:first-child{text-align:left}\n.prx table.t td{padding:7px 4px;text-align:right;border-top:1px solid var(--border1)}\n.prx .warn{font-size:11px;color:var(--red);line-height:1.35}\n.prx .tg{font-style:normal;font-size:8px;font-weight:800;letter-spacing:0.4px;padding:1px 4px;border-radius:4px;margin-left:4px;vertical-align:1px}\n.prx .tg.inf{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}\n.prx .mt.isinf .mv{color:var(--gold)}\n.prx .srow{display:flex;gap:4px;align-items:center}\n.prx .srow .stp{flex:1}\n.prx .srow .stp>div{padding:5px 0}\n.prx .shb{flex:0 0 34px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--bg0);border:1px solid var(--tint2);color:var(--teal);font-size:13px;cursor:pointer}\n.prx .shb:active{background:var(--tint)}\n.prx .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}\n.prx .mt{background:var(--bg0);border:1px solid var(--border2);border-radius:10px;padding:4px 4px 4px;min-width:0;overflow:hidden}\n.prx .ml{font-size:9px;font-weight:800;letter-spacing:0.8px;color:var(--t3);text-transform:uppercase;white-space:nowrap}\n.prx .mv{font-size:18px;font-weight:900;letter-spacing:-0.4px;line-height:1.1;white-space:nowrap}\n.prx .mv small{font-size:10px;color:var(--t3);font-weight:700;margin-left:2px}\n.prx .mb{display:flex;gap:3px;margin-top:2px;align-items:center}\n.prx .mb .mv{flex:1;min-width:0;text-align:center;font-size:14px;letter-spacing:-0.6px;font-variant-numeric:tabular-nums;white-space:nowrap}\n.prx .mb b{flex:0 0 19px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:var(--bg2);color:var(--teal);font-size:15px;cursor:pointer;border:1px solid var(--border2)}\n.prx .mb b:active{background:var(--tint)}\n.prx .lt{display:flex;align-items:center;gap:7px;background:var(--bg0);border:1px solid var(--border2);border-radius:10px;padding:7px 8px;cursor:pointer}\n.prx .lt b{font-size:17px;font-weight:900;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.prx .angrow{cursor:pointer;font-size:10px;padding:6px 5px}\n.prx .angrow b{font-size:12px !important}\n.prx .relrow,.prx .angrow{display:flex;justify-content:space-between;gap:4px;font-size:11px;color:var(--t2);background:var(--bg0);border:1px solid var(--border2);border-radius:10px;padding:6px 7px;white-space:nowrap}\n.prx .relrow{cursor:pointer}\n.prx .relrow b,.prx .angrow b{color:var(--gold);font-size:13px}\n.prx .relrow span:last-child{color:var(--t3);font-size:10px;align-self:center}\n.prx .btn-pill.sm{padding:5px 10px;font-size:11px}\n.prx .logbar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--t2);padding:2px 2px 8px}\n.prx .logbar b{color:var(--teal);font-size:14px}\n.prx .logbar .lk{color:var(--teal);font-weight:700;cursor:pointer}\n.prx .drill{padding:7px 10px;margin-bottom:8px}\n.prx .drill .pb{margin-top:5px}\n.prx .ehead{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--t3);text-transform:uppercase;margin-top:2px}\n.prx .b2{display:flex;gap:5px}\n.prx .b2>*{flex:1;min-width:0}\n.prx .mm{text-align:center;padding:9px 0;border-radius:10px;background:var(--bg0);border:1.5px solid var(--border2);font-size:13px;font-weight:800;color:var(--t2);cursor:pointer}\n.prx .mm.y{background:color-mix(in srgb,var(--green) 32%,transparent);border-color:var(--green);color:#fff}\n.prx .mm.n{background:color-mix(in srgb,var(--red) 16%,transparent);border-color:var(--red);color:var(--red)}\n.prx .th{text-align:center;padding:3px 0;border-radius:10px;background:var(--bg0);border:1.5px solid var(--border2);font-size:19px;cursor:pointer;filter:grayscale(1);opacity:0.55}\n.prx .th.sel{filter:none;opacity:1;border-color:var(--teal);background:var(--tint)}\n.prx .th.sel.dn{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}\n.prx .res3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}\n.prx .res3>div{text-align:center;padding:7px 0;border-radius:8px;background:var(--bg0);border:1.5px solid var(--border2);font-size:11px;font-weight:800;color:var(--t2);cursor:pointer}\n.prx .res3>div.sel{border-color:var(--teal);color:var(--teal);background:var(--tint)}\n.prx .res3>div.sel.x{border-color:var(--green);color:#fff;background:color-mix(in srgb,var(--green) 32%,transparent)}\n.prx .meter .mh,.prx .mslider .mh{display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;color:var(--t3);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:3px}\n.prx .meter .ml2,.prx .mslider .ml2{color:var(--t2)}\n.prx .mslider .mh b{font-size:12px;color:var(--gold);text-transform:none;letter-spacing:0}\n.prx .mrow{display:flex;gap:2px}\n.prx .mc{flex:1;text-align:center;padding:7px 0;border-radius:6px;background:var(--bg0);border:1px solid var(--border2);font-size:10px;font-weight:800;color:var(--t2);cursor:pointer;min-width:0}\n.prx .mc:first-child,.prx .mc:last-child{color:color-mix(in srgb,var(--red) 70%,var(--t2))}\n.prx .mc.sel{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}\n.prx .mc.sel.oob{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}\n.prx .mc.on.sel{border-color:var(--green);color:#fff;background:color-mix(in srgb,var(--green) 30%,transparent)}\n.prx .mdiv{width:3px;background:var(--border2);border-radius:2px;margin:0 1px}\n.prx .rng{width:100%;-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:0}\n.prx .rng::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--bg4),var(--tint2),var(--bg4))}\n.prx .rng::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--teal);margin-top:-9px;border:3px solid var(--bg1);box-shadow:var(--glow-teal)}\n.prx .rng::-moz-range-track{height:6px;border-radius:3px;background:var(--bg4)}\n.prx .rng::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--teal);border:3px solid var(--bg1)}\n.prx .mtick{display:flex;justify-content:space-between;font-size:9px;color:var(--t3);margin-top:-3px;padding:0 4px}\n.prx .finput.sm{padding:7px 8px;font-size:15px;border-radius:9px}\n.prx .more{text-align:center;padding:10px 0;border-radius:10px;background:var(--bg0);border:1px solid var(--border2);font-size:13px;font-weight:700;color:var(--t2);cursor:pointer;flex:0 0 38% !important}\n.prx .logb{padding:10px 0 !important;font-size:15px !important;border-radius:10px !important}\n.prx #entry-col{display:flex;flex-direction:column;gap:6px;margin-top:2px}\n.prx .panel{gap:5px}\n.prx .whw{position:relative;height:48px;margin-top:2px;border-radius:8px;background:var(--bg2);overflow:hidden}\n.prx .whw::before{content:'';position:absolute;left:0;right:0;top:12px;height:24px;border-top:1px solid var(--tint2);border-bottom:1px solid var(--tint2);background:var(--tint);pointer-events:none}\n.prx .whw::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--bg2) 0%,transparent 30%,transparent 70%,var(--bg2) 100%)}\n.prx .wh{height:48px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}\n.prx .wh::-webkit-scrollbar{display:none}\n.prx .whp{height:12px}\n.prx .whi{height:24px;line-height:24px;text-align:center;font-size:17px;font-weight:900;letter-spacing:-0.4px;scroll-snap-align:center;font-variant-numeric:tabular-nums;color:var(--t1)}\n.prx .mt.isinf .whi{color:var(--gold)}\n.prx .mt .tg{display:none}\n.prx .mt.isinf .tg{display:inline}\n.prx .mt{padding:4px 4px 4px}\n.prx .srow .stp>div{font-size:12px;padding:6px 0}\n#s-prlog .prx .lanecol svg{max-height:calc(100dvh - 255px);margin:0 auto}\n#s-prlog .prx .lanecol{display:flex;justify-content:center}\n";
@@ -62,7 +63,7 @@ function sideSign(dir) { return S.hand === 'right' ? dirSign(dir) : -dirSign(dir
    Four points: Ft (stance), Ac (target at the arrows), Bp (breakpoint), En (entry at the pins).
    The path only ever turns one way (toward the pocket side): straight launch Ft->Ac,
    then one curve. Straight style: one straight line, no Bp. */
-var BALL_OFFSET = 7, FT_D = -13, EN_D = 60, BMIN = 0.5, BMAX = 39.5;
+var PIN_R = 2.24 * 10, PIN_ROW_FT = 10.392 / 12, BALL_OFFSET = 7, FT_D = -13, EN_D = 60, BMIN = 0.5, BMAX = 39.5;
 function arrowFt(b) { return 16 - Math.abs(Math.max(5, Math.min(35, b)) - 20) / 5; }
 function clampB(b) { return Math.max(BMIN, Math.min(BMAX, b)); }
 function geo(L) {
@@ -75,7 +76,7 @@ function geo(L) {
     else { rel = L.rel; s = (L.ac - rel) / acD; g.inf.en = true; }
     var en = L.ac + s * (EN_D - acD), endD = EN_D;
     if (en < BMIN || en > BMAX) { var edge = en < BMIN ? BMIN : BMAX; endD = acD + (edge - L.ac) / s; g.warn = 'Off the lane at ' + Math.round(endD) + ' ft'; en = edge; }
-    g.rel = rel; g.s = s; g.en = en; g.endD = endD; g.segs = [['L', [rel, 0], [en, endD]]]; g.launch = s; g.entry = s;
+    g.rel = rel; g.s = s; g.en = en; g.endD = endD; g.segs = endD > acD ? [['L', [rel, 0], [L.ac, acD]], ['L', [L.ac, acD], [en, endD]]] : [['L', [rel, 0], [en, endD]]]; g.launch = s; g.entry = s;
   } else {
     var bpd = Math.max(acD + 6, Math.min(56, L.bpd)), bp, c1, tan = 0;
     if (L.rel == null) {
@@ -125,7 +126,7 @@ function drawLane(key) {
   var L = LANES[key], g = geo(L), h = '', LX0 = X0, LX1 = X0 + 39 * BW;
   L._g = g;
   h += '<defs><linearGradient id="wd-' + key + '" x1="0" x2="1"><stop offset="0" stop-color="#2a2218"/><stop offset="0.5" stop-color="#33291c"/><stop offset="1" stop-color="#2a2218"/></linearGradient>' +
-    '<filter id="gl-' + key + '" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+    '<filter id="gl-' + key + '" filterUnits="userSpaceOnUse" x="0" y="0" width="' + VBW + '" height="' + VBH + '"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
   h += '<rect x="0" y="0" width="' + VBW + '" height="' + VBH + '" fill="#0a0b0d"/>';
   h += '<rect x="' + LX0 + '" y="0" width="' + (39 * BW) + '" height="' + FOULY + '" fill="url(#wd-' + key + ')"/>';
   h += '<rect x="' + LX0 + '" y="' + FOULY + '" width="' + (39 * BW) + '" height="' + (VBH - FOULY) + '" fill="#211b14"/>';
@@ -138,19 +139,24 @@ function drawLane(key) {
   [3, 5, 10, 15, 20, 25, 30, 35, 37].forEach(function (db) { [3, 12, 15].forEach(function (f) { h += '<circle cx="' + bx(db) + '" cy="' + (FOULY + f * FTU) + '" r="3" fill="rgba(0,0,0,0.5)"/>'; }); });
   [10, 20, 30, 40, 50].forEach(function (f) { h += '<text x="' + (LX0 + 4) + '" y="' + (dy(f) + 4) + '" font-size="13" fill="rgba(255,255,255,0.28)" font-family="-apple-system,sans-serif" font-weight="700">' + f + '</text>'; });
   for (var p = 1; p <= 10; p++) {
-    var px = bx(pinBoard(p)), py = Y60 - PIN_ROW[p] * 30 - 4, on = L.mask == null || (L.mask & (1 << (p - 1)));
-    h += on ? '<circle cx="' + px + '" cy="' + py + '" r="13" fill="#F3EBD3" stroke="' + (L.mask != null ? 'var(--gold)' : 'rgba(0,0,0,0.35)') + '" stroke-width="' + (L.mask != null ? 3 : 1.5) + '"/>'
-      : '<circle cx="' + px + '" cy="' + py + '" r="11" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" stroke-dasharray="3 3"/>';
+    var px = bx(pinBoard(p)), py = Y60 - PIN_ROW[p] * PIN_ROW_FT * FTU, on = L.mask == null || (L.mask & (1 << (p - 1)));
+    h += on ? '<circle cx="' + px + '" cy="' + py + '" r="' + PIN_R + '" fill="#F3EBD3" stroke="' + (L.mask != null ? 'var(--gold)' : 'rgba(0,0,0,0.35)') + '" stroke-width="' + (L.mask != null ? 3 : 1.5) + '"/>'
+      : '<circle cx="' + px + '" cy="' + py + '" r="' + (PIN_R - 2) + '" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" stroke-dasharray="3 3"/>';
   }
   if (L.ghost) h += '<path d="' + pathD(geo(L.ghost)) + '" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-dasharray="10 8"/>';
   if (L.actual) h += '<path d="' + pathD(geo(L.actual)) + '" fill="none" stroke="' + (L.actual.ok ? '#3DDC84' : 'var(--red)') + '" stroke-width="4" stroke-dasharray="12 8" opacity="0.9"/>';
   // walk: stance -> slide foot, then the ball offset to the release point
   var sx = bx(L.ft), rx = bx(g.rel), slx = bx(clampB(g.slide)), RH = S.hand === 'right';
   var txt = function (x, y, t, anc, sz, col) { return '<text x="' + x + '" y="' + y + '" font-size="' + (sz || 20) + '" font-weight="800" fill="' + (col || '#fff') + '" text-anchor="' + anc + '" font-family="-apple-system,sans-serif" stroke="#0b0c0e" stroke-width="4" paint-order="stroke">' + t + '</text>'; };
-  h += '<line x1="' + sx + '" y1="' + dy(FT_D) + '" x2="' + slx + '" y2="' + (FOULY + 4) + '" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-dasharray="8 8"/>';
+  h += '<line x1="' + sx + '" y1="' + dy(FT_D) + '" x2="' + slx + '" y2="' + (FOULY + 4) + '" stroke="' + (L._hl === 'stance' ? HL_COL.stance : 'rgba(255,255,255,0.45)') + '" stroke-width="' + (L._hl === 'stance' ? 5 : 3) + '" stroke-dasharray="8 8"/>';
+  var es = estStance(g);
+  if (es != null) { var ex = bx(es), ey = dy(FT_D); h += '<circle cx="' + ex + '" cy="' + ey + '" r="15" fill="none" stroke="' + HL_COL.stance + '" stroke-width="4" stroke-dasharray="6 5"/>' + txt(ex + ((S.hand === 'right') === (ex > VBW / 2) ? -22 : 22), ey + 44, '\u2248St ' + fmtB(es), (S.hand === 'right') === (ex > VBW / 2) ? 'end' : 'start', 19, HL_COL.stance); }
   h += '<rect x="' + (slx - 8) + '" y="' + (FOULY + 4) + '" width="16" height="30" rx="8" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3" stroke-dasharray="5 4"/>';
   h += '<line x1="' + slx + '" y1="' + (FOULY + 18) + '" x2="' + rx + '" y2="' + (FOULY + 18) + '" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>';
-  h += '<path id="plan-' + key + '" d="' + pathD(g) + '" fill="none" stroke="#4BE08A" stroke-width="6" stroke-linecap="round" filter="url(#gl-' + key + ')"/>';
+  var hc = L._hl && L._hl !== 'stance' ? HL_COL[L._hl] : null;
+  h += '<path id="plan-' + key + '" d="' + pathD(g) + '" fill="none" stroke="' + (L._hl === 'all' ? hc : '#4BE08A') + '" stroke-width="6" stroke-linecap="round" filter="url(#gl-' + key + ')"/>';
+  if (L._hl === 'launch') h += '<path d="' + segPath(g.segs.slice(0, 1)) + '" fill="none" stroke="' + hc + '" stroke-width="8" stroke-linecap="round"/>';
+  if (L._hl === 'down' && g.segs.length > 1) h += '<path d="' + segPath(g.segs.slice(1)) + '" fill="none" stroke="' + hc + '" stroke-width="8" stroke-linecap="round"/>';
   h += '<circle cx="' + rx + '" cy="' + FOULY + '" r="11" fill="' + (g.inf.rel ? '#0b0c0e' : '#4BE08A') + '" stroke="#4BE08A" stroke-width="4" stroke-dasharray="' + (g.inf.rel ? '5 4' : 'none') + '"/>';
   var relRight = (rx < slx);   /* label the release on the far side from the slide foot */
   h += txt(rx + (relRight ? -16 : 16), FOULY + 58, 'Rel ' + fmtB(g.rel), relRight ? 'end' : 'start', 19, 'var(--gold)');
@@ -181,7 +187,8 @@ function renderPanel(key) {
     else { var z = L.zoneId ? zoneById(L.zoneId) : null; h += '<div class="lt" onclick="PR.openZones(\'' + key + '\')">\u{1F3B3}<b style="font-size:13px">' + esc(z ? z.name : 'Custom line') + '</b></div>'; }
   }
   h += '<div class="srow"><div class="seg sm stp"><div class="' + (L.style === 'straight' ? 'sel' : '') + '" onclick="PR.laneStyle(\'' + key + '\',\'straight\')">Straight</div><div class="' + (L.style !== 'straight' ? 'sel' : '') + '" onclick="PR.laneStyle(\'' + key + '\',\'hook\')">Hook</div></div>' +
-    '<b class="shb" onclick="PR.laneShift(\'' + key + '\',1)" title="Move the line 1 board left">\u25C0</b><b class="shb" onclick="PR.laneShift(\'' + key + '\',-1)" title="Move the line 1 board right">\u25B6</b></div>';
+    '<b class="shb" onclick="PR.laneShift(\'' + key + '\',1)" title="Move the line 1 board left">\u25C0</b><b class="shb" onclick="PR.laneShift(\'' + key + '\',-1)" title="Move the line 1 board right">\u25B6</b></div>' +
+    '<div class="srow" style="gap:5px"><span class="btn-pill sm" style="flex:1 1 0;min-width:0;padding:6px 2px;font-size:12px;white-space:nowrap;justify-content:center" onclick="PR.laneDefault(\'' + key + '\')">\u21BA Default</span><span class="btn-pill sm" style="flex:1 1 0;min-width:0;padding:6px 2px;font-size:12px;white-space:nowrap;justify-content:center" onclick="PR.laneStraighten(\'' + key + '\')">\u2502 Straight</span><span class="btn-pill sm" style="flex:1 1 0;min-width:0;padding:6px 2px;font-size:12px;white-space:nowrap;justify-content:center;color:' + HL_COL.stance + '" onclick="PR.openDrift(\'' + key + '\')">Drift</span></div>';
   h += '<div class="mgrid">' + wheelHTML(key, 'ft', 'Stance') + wheelHTML(key, 'ac', 'Target') +
     (L.style !== 'straight' ? wheelHTML(key, 'bp', 'Bkpt') + wheelHTML(key, 'bpd', 'Bkpt ft') : '') +
     wheelHTML(key, 'en', 'Entry') + wheelHTML(key, 'rel', 'Release') + '</div>';
@@ -227,7 +234,7 @@ function wheelsInit(key) {
         var i = Math.max(0, Math.min(wheelVals(f).length - 1, Math.round(el.scrollTop / WH_H)));
         if (i === el._i) return;
         el._i = i; setField(key, f, wheelVals(f)[i]);
-        drawLane(key); laneSync(key); panelLive(key, f);
+        LANES[key]._hl = hlFor(f); hlFlash(key, hlFor(f)); laneSync(key); panelLive(key, f);
       });
     }, { passive: true });
   });
@@ -251,7 +258,8 @@ function panelLive(key, skip) {
     var mt = document.getElementById('mt-' + key + '-' + f); if (mt) mt.classList.toggle('isinf', !!inf);
   });
   var a = document.getElementById('ang-' + key);
-  if (a) a.innerHTML = '<span>Launch <b>' + Math.abs(deg(g.launch)).toFixed(1) + '\u00b0</b></span><span>Entry <b>' + Math.abs(deg(g.entry)).toFixed(1) + '\u00b0</b></span><span>Drift <b>' + fmtB(Math.abs(g.drift)) + '</b></span>';
+  var es = estStance(g);
+  if (a) a.innerHTML = '<span>Launch <b>' + Math.abs(deg(g.launch)).toFixed(1) + '\u00b0</b></span><span>Entry <b>' + Math.abs(deg(g.entry)).toFixed(1) + '\u00b0</b></span>' + (es != null ? '<span style="color:' + HL_COL.stance + '">\u2248St <b style="color:' + HL_COL.stance + '">' + fmtB(es) + '</b></span>' : '<span>Drift <b>' + fmtB(Math.abs(g.drift)) + '</b></span>');
   var w = document.getElementById('warn-' + key); if (w) { w.textContent = g.warn || ''; w.style.display = g.warn ? '' : 'none'; }
   var sr = document.getElementById('src-' + key);
   if (sr && L.src === 'edited' && !sr._ed) { sr._ed = 1; sr.firstChild.outerHTML = '<span class="pill pill-gold">Edited</span>'; }
@@ -275,7 +283,7 @@ function laneShift(key, d) {   // move the whole line left/right as one unit (d 
   var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts);
   dd = Math.max(BMIN - lo, Math.min(BMAX - hi, dd));
   if (!dd) { toast('At the lane edge'); return; }
-  shiftBy(L, g, dd); laneEdited(key);
+  shiftBy(L, g, dd); laneEdited(key); hlFlash(key, 'all');
 }
 function shiftBy(L, g, dd) {
   L.ft = half(L.ft + dd); L.ac = half(L.ac + dd); L.en = half(g.en + dd);
@@ -357,7 +365,7 @@ document.addEventListener('pointerdown', function (e) {
   var svg = laneOf(e.target); if (!svg) return;
   var key = svg.getAttribute('data-lane'), p = svgPt(svg, e.clientX, e.clientY), h = hit(key, p);
   if (!h) return;
-  e.preventDefault(); DRAG = { key: key, h: h, svg: svg, x0: p[0], L0: JSON.parse(JSON.stringify(LANES[key], function (k, v) { return k === '_g' || k === 'onChange' || k === 'ghost' || k === 'actual' ? undefined : v; })), g0: LANES[key]._g };
+  e.preventDefault(); LANES[key]._hl = hlFor(h); DRAG = { key: key, h: h, svg: svg, x0: p[0], L0: JSON.parse(JSON.stringify(LANES[key], function (k, v) { return k === '_g' || k === 'onChange' || k === 'ghost' || k === 'actual' ? undefined : v; })), g0: LANES[key]._g };
   try { svg.lastElementChild.setPointerCapture(e.pointerId); } catch (x) {}
 }, { passive: false });
 document.addEventListener('pointermove', function (e) {
@@ -378,7 +386,7 @@ document.addEventListener('pointermove', function (e) {
   }
   L.src = 'edited'; drawLane(DRAG.key); laneSync(DRAG.key); panelLive(DRAG.key, null);
 }, { passive: false });
-function endDrag() { if (!DRAG) return; var k = DRAG.key; DRAG = null; laneRender(k); }
+function endDrag() { if (!DRAG) return; var k = DRAG.key; DRAG = null; laneRender(k); hlFlash(k, LANES[k]._hl); }
 document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
 
 /* ================= navigation & modal (the app's) ================= */
@@ -415,7 +423,7 @@ function topRows() {
   }
   rows.sort(function (a, b) { return S.sort === 'low' ? (a.m / a.n - b.m / b.n) || b.n - a.n : b.n - a.n; });
   if (S.sort === 'low') rows = rows.filter(function (r) { return r.n >= 5; });
-  return rows.slice(0, 7);
+  return S.chartAll ? rows : rows.slice(0, 7);
 }
 
 /* ================= DASHBOARD ================= */
@@ -429,9 +437,9 @@ function renderDash() {
   var rows = topRows(), maxN = rows.reduce(function (a, r) { return Math.max(a, r.n); }, 1);
   var h = '<div class="row" style="margin-bottom:10px;gap:8px"><div class="seg big" style="flex:1"><div class="' + (S.mode === 'spare' ? 'sel' : '') + '" onclick="PR.setMode(\'spare\')">\u{1F3AF} Spares</div><div class="' + (S.mode === 'strike' ? 'sel' : '') + '" onclick="PR.setMode(\'strike\')">\u{1F3B3} Strikes</div></div><span class="btn-pill" onclick="PR.S.hand=PR.S.hand===\'right\'?\'left\':\'right\';PR.save();PR.initDashLane();PR.renderDash()">' + (S.hand === 'right' ? 'RH' : 'LH') + '</span></div>';
   // chart
-  h += '<div class="card plain"><div class="row" style="margin-bottom:8px"><span style="font-size:15px;font-weight:800">' + (S.mode === 'spare' ? 'Top 7 leaves' : 'Top 7 lineups') + '</span><span class="sp"></span>' +
+  h += '<div class="card plain"><div class="row" style="margin-bottom:8px"><span style="font-size:15px;font-weight:800">' + (S.chartAll ? (S.mode === 'spare' ? 'All leaves' : 'All lineups') : (S.mode === 'spare' ? 'Top 7 leaves' : 'Top 7 lineups')) + '</span><span class="sp"></span>' +
     '<div class="seg sm" style="width:150px"><div class="' + (S.src === 'games' ? 'sel' : '') + '" onclick="PR.S.src=\'games\';PR.DSEL=null;PR.save();PR.renderDash()">Games</div><div class="' + (S.src === 'practice' ? 'sel' : '') + '" onclick="PR.S.src=\'practice\';PR.DSEL=null;PR.save();PR.renderDash()">Practice</div></div></div>' +
-    '<div class="row" style="margin-bottom:6px;gap:6px"><span class="btn-pill' + (S.sort !== 'low' ? ' btn-pill-sel' : '') + '" onclick="PR.S.sort=\'count\';PR.save();PR.renderDash()">Most seen</span><span class="btn-pill' + (S.sort === 'low' ? ' btn-pill-sel' : '') + '" onclick="PR.S.sort=\'low\';PR.save();PR.renderDash()">Lowest %</span><span class="sp"></span><span class="tiny">' + (S.mode === 'spare' ? 'conversion' : 'strike %') + '</span></div>';
+    '<div class="row" style="margin-bottom:6px;gap:6px"><span class="btn-pill' + (S.sort !== 'low' ? ' btn-pill-sel' : '') + '" onclick="PR.S.sort=\'count\';PR.save();PR.renderDash()">Most seen</span><span class="btn-pill' + (S.sort === 'low' ? ' btn-pill-sel' : '') + '" onclick="PR.S.sort=\'low\';PR.save();PR.renderDash()">Lowest %</span><span class="btn-pill' + (S.chartAll ? ' btn-pill-sel' : '') + '" onclick="PR.S.chartAll=!PR.S.chartAll;PR.DSEL=null;PR.save();PR.renderDash()">All</span><span class="sp"></span><span class="tiny">' + (S.mode === 'spare' ? 'conversion' : 'strike %') + '</span></div>';
   if (!rows.length) h += '<div class="empty">' + (S.src === 'practice' ? 'No practice logged yet. Tap + Log.' : 'No data') + '</div>';
   else h += '<div class="bars">' + rows.map(function (r, i) {
     var p = pct(r.m, r.n), nm = S.mode === 'spare' ? miniHTML(LV[r.id].mask) + esc(leaveName(LV[r.id])) : esc(fmtB(r.ft) + '/' + fmtB(r.ac));
@@ -452,8 +460,8 @@ function renderDash() {
   h += '<div class="acts"><button class="btn btn-primary" onclick="' + (live ? 'PR.resumeLog(' + live.SessionID + ')' : 'PR.startLog(PR.S.mode)') + '">' + (live ? '\u25b6 Resume log' : '+ Log') + '</button><button class="btn btn-secondary" onclick="PR.openDrill()">Routines</button><button class="btn btn-secondary" onclick="PR.navTo(\'s-hist\');PR.renderHist()">History</button></div>';
   h += trendsHTML();
   // lane
-  h += '<div class="card plain" style="padding:10px"><div class="row" style="margin-bottom:8px"><span style="font-size:15px;font-weight:800">Lane</span><span class="sp"></span><span class="tiny">Drag Ft \u00b7 Ac \u00b7 Bp \u00b7 En</span></div>';
-  if (S.mode === 'spare') h += '<div class="chips">' + COMMON.map(function (id) { return '<span class="chip' + (LANES.prv.leaveId === id ? ' cur' : '') + '" onclick="PR.setSpareLane(\'prv\',' + id + ');PR.renderDash()">' + miniHTML(LV[id].mask) + esc(leaveName(LV[id])) + (hasStored(id) ? '<small>\u25cf</small>' : '') + '</span>'; }).join('') + '</div>';
+  h += '<div class="card plain" style="padding:10px"><div class="row" style="margin-bottom:8px"><span style="font-size:15px;font-weight:800">Lane</span><span class="sp"></span>' + legendHTML() + '</div>';
+  if (S.mode === 'spare') h += '<div class="chips">' + COMMON.map(function (id) { return '<span class="chip' + (LANES.prv.leaveId === id ? ' cur' : '') + '" onclick="PR.setSpareLane(\'prv\',' + id + ');PR.renderDash()">' + miniHTML(LV[id].mask) + esc(leaveName(LV[id])) + (hasStored(id) ? '<small>\u25cf</small>' : '') + '</span>'; }).join('') + '<span class="chip" onclick="PR.openPicker(\'prv\')">All leaves\u2026</span></div>';
   else h += '<div class="chips">' + S.zones.map(function (z) { return '<span class="chip' + (LANES.prv.zoneId === z.id ? ' cur' : '') + '" onclick="PR.loadSetup(\'prv\',' + z.id + ');PR.renderDash()">' + esc(z.name) + '</span>'; }).join('') + '</div>';
   h += laneHTML('prv') + '</div>';
   document.getElementById('pr-dash-root').innerHTML = h;
@@ -480,10 +488,29 @@ function renderPicker() {
   var hs = l ? DATA.hist[l.id] : null;
   openModal('<div class="modal-title">Pick a leave</div>' +
     (l ? '<div class="row"><span style="font-size:24px;font-weight:900">' + esc(leaveName(l)) + '</span>' + (l.split ? '<span class="pill pill-red">SPLIT</span>' : '') + (hasStored(l.id) ? '<span class="pill pill-teal">STORED MARKERS</span>' : '') + '</div><div class="muted" style="margin-top:2px">' + (hs ? 'Games ' + hs[1] + '/' + hs[0] + ' (' + pct(hs[1], hs[0]) + '%)' : 'No game history') + '</div>' : '<div class="muted" style="font-weight:700">Tap the pins left standing</div>') +
+    '<div class="seg sm" style="margin:10px 0 4px"><div class="' + (PK.tab !== 'list' ? 'sel' : '') + '" onclick="PR.PK.tab=\'pins\';PR.renderPicker()">Pins</div><div class="' + (PK.tab === 'list' ? 'sel' : '') + '" onclick="PR.PK.tab=\'list\';PR.renderPicker()">Every leave</div></div>' +
+    (PK.tab === 'list' ? leaveListHTML() :
     '<div class="pin-stage" style="margin:12px 0">' + row([7, 8, 9, 10]) + row([4, 5, 6]) + row([2, 3]) + row([1]) + '</div>' +
+    '<div class="row" style="justify-content:center;margin:-4px 0 8px"><span class="tiny" style="color:var(--teal);cursor:pointer" onclick="PR.PK.mask=0;PR.renderPicker()">Clear pins</span></div>' +
     '<label class="flabel">Common</label><div class="chips">' + chips(COMMON) + '</div>' +
-    '<label class="flabel">Stored markers</label><div class="chips">' + chips(stored) + '</div>' +
+    '<label class="flabel">Stored markers</label><div class="chips">' + chips(stored) + '</div>') +
     '<button class="btn btn-primary" style="margin-top:8px" ' + (l ? '' : 'disabled') + ' onclick="PR.pickerUse()">Use ' + (l ? esc(leaveName(l)) : 'leave') + '</button><button class="btn btn-secondary" onclick="PR.closeModal()">Cancel</button>');
+}
+function leaveListHTML() {
+  var rows = allLeaveRows(), q = (PK.q || '').toLowerCase().replace(/[^0-9]/g, '');
+  if (q) rows = rows.filter(function (r) { return leaveName(LV[r.id]).replace(/[^0-9]/g, '').indexOf(q) >= 0; });
+  return '<input class="finput" style="margin:6px 0 8px" inputmode="numeric" placeholder="Filter by pin numbers, e.g. 3610" value="' + esc(PK.q || '') + '" oninput="PR.PK.q=this.value;PR.renderPickerList()">' +
+    '<div id="pr-pk-list" style="max-height:46vh;overflow-y:auto">' + leaveRowsHTML(rows) + '</div>';
+}
+function leaveRowsHTML(rows) {
+  if (!rows.length) return '<div class="empty">No leaves match. Use the Pins tab for any combination.</div>';
+  return rows.slice(0, 200).map(function (r) { var l = LV[r.id]; return '<div class="ent" onclick="PR.PK.mask=' + l.mask + ';PR.PK.tab=\'pins\';PR.renderPicker()">' + miniHTML(l.mask) + '<div style="flex:1;min-width:0"><b style="font-size:14px">' + esc(leaveName(l)) + '</b>' + (l.split ? ' <span class="pill pill-red">SPLIT</span>' : '') + (hasStored(l.id) ? ' <span class="pill pill-teal">STORED</span>' : '') + '</div><div style="text-align:right"><div style="font-weight:800;color:var(--teal);font-size:14px">' + (r.n ? pct(r.m, r.n) + '%' : '\u2014') + '</div><div class="tiny">' + (r.n ? r.m + '/' + r.n + ' games' : '') + (r.p ? (r.n ? ' \u00b7 ' : '') + r.p + ' practice' : '') + '</div></div></div>'; }).join('');
+}
+function renderPickerList() {
+  var el = document.getElementById('pr-pk-list'); if (!el) return;
+  var rows = allLeaveRows(), q = (PK.q || '').replace(/[^0-9]/g, '');
+  if (q) rows = rows.filter(function (r) { return leaveName(LV[r.id]).replace(/[^0-9]/g, '').indexOf(q) >= 0; });
+  el.innerHTML = leaveRowsHTML(rows);
 }
 function pickerUse() {
   var l = LVM[PK.mask]; if (!l) return; closeModal();
@@ -842,6 +869,61 @@ function trendsHTML() {
     var spark = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' + pts.map(function (p, i) { var hh = Math.max(2, Math.round(p.r.pct * (H - 2) / 100)); return '<rect x="' + (i * bw + 1) + '" y="' + (H - hh) + '" width="' + (bw - 2) + '" height="' + hh + '" rx="2" fill="' + (i === pts.length - 1 ? 'var(--teal)' : 'color-mix(in srgb,var(--teal) 40%,transparent)') + '"/>'; }).join('') + '</svg>';
     return '<div class="ent" onclick="PR.openRoutine(\'' + id + '\')"><div style="font-size:20px;width:26px;text-align:center">' + rt.icon + '</div><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:13px">' + esc(rt.name) + '</div><div class="tiny">Last ' + esc(last.txt) + ' \u00b7 best ' + esc(best.txt) + ' \u00b7 ' + list.length + ' session' + (list.length === 1 ? '' : 's') + '</div></div>' + spark + '</div>';
   }).join('') + '</div>';
+}
+/* ---- v30.275: highlight what is being moved, default / straighten, drift estimate, all leaves ---- */
+var HL_COL = { all: '#FFD54A', launch: '#4FC3F7', down: '#F06292', stance: '#B39DDB' };
+function hlFor(f) { return f === 'line' ? 'all' : f === 'ft' ? 'stance' : (f === 'ac' || f === 'rel') ? 'launch' : (f === 'bp' || f === 'bpd' || f === 'en') ? 'down' : null; }
+function hlFlash(key, which) {
+  var L = LANES[key]; if (!L) return;
+  L._hl = which; drawLane(key);
+  clearTimeout(L._hlT); L._hlT = setTimeout(function () { if (LANES[key] === L && !DRAG) { L._hl = null; drawLane(key); } }, 800);
+}
+function segPath(segs) {
+  var d = '';
+  segs.forEach(function (sg, i) { if (i === 0) d += 'M' + P(sg[1]); d += sg[0] === 'L' ? ' L' + P(sg[2]) : ' Q' + P(sg[2]) + ' ' + P(sg[3]); });
+  return d;
+}
+function legendHTML() {
+  return '<span class="tiny" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + HL_COL.all + '"></i> whole</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + HL_COL.launch + '"></i> arrows</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + HL_COL.down + '"></i> pins</span></span>';
+}
+/* Default: the stored markers (or the loaded setup); Straight: straight down the target board, 0 degrees */
+function laneDefault(key) {
+  var L = LANES[key];
+  if (L.kind === 'spare') { if (L.setupId && setupById('spare', L.setupId)) loadSetup(key, L.setupId); else setSpareLane(key, L.leaveId, L.style); }
+  else { var z = (L.zoneId && zoneById(L.zoneId)) || S.zones[0]; loadSetup(key, z.id); }
+  if (key === 'prv') renderDash(); else logLeaveChanged();
+  toast(L.kind === 'spare' && !(L.setupId) && !hasStored(L.leaveId) ? 'Back to the default line' : 'Back to the stored line');
+}
+function laneStraighten(key) {
+  var L = LANES[key];
+  L.rel = null; L.en = L.ac; if (L.style !== 'straight') { L.bp = L.ac; }
+  L.src = 'edited'; laneRender(key); hlFlash(key, 'all');
+  toast('Straight down board ' + fmtB(L.ac) + ' (0\u00b0)');
+}
+/* Drift estimate: where you would likely stand for this line.
+   Positive = toward your ball side (right for a RH bowler). Stance = slide + drift, boards from your side. */
+function driftEst() { return (S.driftEst == null || S.driftEst === '') ? null : +S.driftEst; }
+function estStance(g) { var d = driftEst(); return d == null ? null : clampB(half(g.slide + d)); }
+function driftLabel(v) { if (v == null) return 'off'; if (!v) return '0 (walks straight)'; var ball = v > 0; var side = (S.hand === 'right') === ball ? 'R' : 'L'; return Math.abs(v) + ' ' + side; }
+function openDrift(key) {
+  var d = driftEst(), L = LANES[key], g = geo(L), es = estStance(g);
+  openModal('<div class="modal-title">Your drift (estimate)</div>' +
+    '<div class="muted" style="line-height:1.5;margin-bottom:12px">How many boards you usually drift from stance to slide. The lane then shows <b>\u2248St</b>, where you would likely line up for the line on the lane (slide ' + fmtB(g.slide) + ' + drift).</div>' +
+    '<div class="row"><span class="flabel" style="margin:0">Drift</span><span class="sp"></span><b id="pr-dr-v" style="color:var(--gold)">' + esc(driftLabel(d)) + '</b></div>' +
+    '<input type="range" class="rng" min="-15" max="15" step="0.5" value="' + (d == null ? 0 : (S.hand === 'right' ? d : -d)) + '" oninput="var v=+this.value; if (PR.S.hand!==\'right\') v=-v; PR.S.driftEst=v; document.getElementById(\'pr-dr-v\').textContent=PR.driftLabel(v); PR.save(); PR.drawLane(\'' + key + '\'); PR.panelLive(\'' + key + '\',null)">' +
+    '<div class="mtick" style="display:flex;justify-content:space-between;font-size:10px;color:var(--t3)"><span>15 L</span><span>0</span><span>15 R</span></div>' +
+    (gapStats() ? '<div class="tiny" style="margin-top:8px">From your entries: stance\u2192release gap ' + fmtB(gapStats().v) + ', i.e. drift \u2248 ' + driftLabel(half(gapStats().v - BALL_OFFSET)) + ' (inferred).</div>' : '') +
+    '<button class="btn btn-primary" style="margin-top:14px" onclick="PR.useEstStance(\'' + key + '\')">Set stance to \u2248St' + (es != null ? ' ' + fmtB(es) : '') + '</button>' +
+    '<button class="btn btn-secondary" onclick="PR.S.driftEst=null;PR.save();PR.closeModal();PR.laneRender(\'' + key + '\')">Turn off</button>' +
+    '<button class="btn btn-secondary" onclick="PR.closeModal();PR.laneRender(\'' + key + '\')">Done</button>');
+}
+function useEstStance(key) { var L = LANES[key], es = estStance(geo(L)); if (es == null) { toast('Set a drift first'); return; } L.ft = es; L.src = 'edited'; closeModal(); laneRender(key); hlFlash(key, 'stance'); toast('Stance ' + fmtB(es)); }
+/* every leave: from games and practice, most seen first */
+function allLeaveRows() {
+  var by = {};
+  Object.keys(DATA.hist).forEach(function (k) { var h = DATA.hist[k]; by[k] = { id: +k, n: h[0], m: h[1], p: 0 }; });
+  var pr = practiceSpareStats(); Object.keys(pr).forEach(function (k) { (by[k] = by[k] || { id: +k, n: 0, m: 0, p: 0 }).p = pr[k][0]; });
+  return Object.keys(by).map(function (k) { return by[k]; }).filter(function (r) { return LV[r.id]; }).sort(function (a, b) { return (b.n + b.p) - (a.n + a.p); });
 }
 /* ================= LOG FORM ================= */
 var CUR = { id: null, e: null };
@@ -1229,6 +1311,18 @@ PR.renderPicker = renderPicker;
 PR.pickerUse = pickerUse;
 PR.openZones = openZones;
 PR.openDrill = openDrill;
+PR.renderPickerList = renderPickerList;
+PR.leaveListHTML = leaveListHTML;
+PR.allLeaveRows = allLeaveRows;
+PR.estStance = estStance;
+PR.driftEst = driftEst;
+PR.driftLabel = driftLabel;
+PR.useEstStance = useEstStance;
+PR.openDrift = openDrift;
+PR.laneStraighten = laneStraighten;
+PR.laneDefault = laneDefault;
+PR.hlFlash = hlFlash;
+PR.hlFor = hlFor;
 PR.setupsOf = setupsOf;
 PR.setupById = setupById;
 PR.setupRecord = setupRecord;
