@@ -3825,7 +3825,7 @@ margin-bottom:10px; display:flex; justify-content:space-between; align-items:cen
    Bump both lines (and CATALOG_JS_VERSION in catalog.js when it changes).
    v30.224 OFF-2: also bump the ?v= on the three <script src> tags at the end of
    the page, and the file list in <script id="bdb-files"> when a .js file changes. */
-const APP_VERSION = 'v30.277';
+const APP_VERSION = 'v30.278';
 const APP_BUILD_DATE = '2026-12-06';
 /* catalog.js this build expects; an older file on the server shows a warning */
 const EXPECTED_CATALOG_JS = 'v30.243';
@@ -32222,7 +32222,7 @@ if (s248 && s248.DateBowled === '2024-12-18' && s248.LeagueID !== -1 && scores(2
 const s291 = S(291);
 if (s291 && s291.DateBowled === '2025-12-17' && s291.LeagueID !== -1 && scores(291) === '300,274,300' && nt1217 && scores(nt1217.SeriesID) === '300,274,300') { await removeSeries(291); log.push('removed 12/17/25 Virtue Fun Fall 2025 copy'); }
 /* 3 */
-const empties = db.series.filter(s => s.LeagueID === -1 && !db.games.some(g => g.SeriesID === s.SeriesID));
+const empties = db.series.filter(s => s.LeagueID === -1 && s.TournamentID == null && !db.games.some(g => g.SeriesID === s.SeriesID));   /* v30.278: never an empty tournament round */
 for (const s of empties) { await removeSeries(s.SeriesID); }
 if (empties.length) log.push('removed ' + empties.length + ' empty NoTap Games sessions (' + empties.map(s => s.DateBowled).join(', ') + ')');
 /* 4 */
@@ -33866,8 +33866,11 @@ if (!el) return;
 
 
 const ntGameIDs = new Set(db.games.filter(g => g.NoTap).map(g => g.SeriesID));
+/* v30.278: tournament rounds are also saved with LeagueID -1 (no league), the same id as the NoTap Games
+   list, so a regular tournament round showed up as a standalone NoTap session. Standalone = LeagueID -1
+   and no TournamentID. A no-tap tournament still appears here through its games' NoTap flag. */
 const allNtSeriesIDs = new Set([
-...db.series.filter(s => s.LeagueID === -1).map(s => s.SeriesID), 
+...db.series.filter(s => s.LeagueID === -1 && s.TournamentID == null).map(s => s.SeriesID), 
 ...ntGameIDs                                                         
 ]);
 const series = [...allNtSeriesIDs]
@@ -33894,7 +33897,7 @@ return { sid: s.SeriesID, total: ntOnly.reduce((a,b)=>a+b.FinalScore,0), count: 
 });
 const ntBestTotal = Math.max(0, ...ntTotals.filter(x=>x.count>0).map(x=>x.total));
 
-const standaloneSIDs = new Set(db.series.filter(s=>s.LeagueID===-1).map(s=>s.SeriesID));
+const standaloneSIDs = new Set(db.series.filter(s=>s.LeagueID===-1 && s.TournamentID==null).map(s=>s.SeriesID));
 let standaloneHTML = '';
 let embeddedHTML   = '';
 series.forEach(s => {
@@ -40679,10 +40682,10 @@ _editStatus:'', _editPriority:1, _newSnap:null, _newStatus:'tbd', _editCat:'note
 };
 var _DKM_STATUS_LABELS = {ok:'🟢 Working',partial:'🟡 Partial',broken:'🔴 Broken',tbd:'⚪ TBD'};
 </script>
-<script src="devkit.js?v=v30.277"></script>
-<script src="report.js?v=v30.277"></script>
+<script src="devkit.js?v=v30.278"></script>
+<script src="report.js?v=v30.278"></script>
 <!-- v30.157 NEW-11 step 4: ball catalog manifest check + IDB cache (same-origin, like devkit.js/report.js). Optional: if missing, the app behaves exactly as before. -->
-<script src="catalog.js?v=v30.277"></script>
+<script src="catalog.js?v=v30.278"></script>
 <script>
 /* v30.162 OFF-1: service worker (sw.js, same folder) so the app opens with
    no connection, and a request that the browser keep this app's storage.
