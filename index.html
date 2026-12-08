@@ -3825,7 +3825,7 @@ margin-bottom:10px; display:flex; justify-content:space-between; align-items:cen
    Bump both lines (and CATALOG_JS_VERSION in catalog.js when it changes).
    v30.224 OFF-2: also bump the ?v= on the three <script src> tags at the end of
    the page, and the file list in <script id="bdb-files"> when a .js file changes. */
-const APP_VERSION = 'v30.278';
+const APP_VERSION = 'v30.279';
 const APP_BUILD_DATE = '2026-12-06';
 /* catalog.js this build expects; an older file on the server shows a warning */
 const EXPECTED_CATALOG_JS = 'v30.243';
@@ -6966,6 +6966,15 @@ return src ? { totalGames, totalPins, baseScore, pct, qualifyGames, entryAvg, sr
    no NoTap, positive scores; window = last 10 distinct calendar weeks in which
    at least one LEAGUE series was bowled. Single source of truth so Home and
    Stats can never drift apart again. */
+/* v30.279: a league night counts as a bowling week only once it has a scored game. A series added ahead of
+   bowling (no scores yet) took a slot in the 10 weeks and pushed the oldest bowled week out, so the
+   average moved before a ball was thrown. Used by Home, the Stats last-10-weeks filter, its prior-10
+   comparison and the DevKit window check. */
+function _scoredSeriesIDs() {
+const out = new Set();
+for (const g of db.games) if (g.FinalScore != null && g.FinalScore > 0 && !g.IsTeammate) out.add(g.SeriesID);
+return out;
+}
 function getCanonicalLast10WksGames() {
 const _openIDs = openBowlSeriesIDs();
 const _leagueSIDs = new Set(
@@ -6975,7 +6984,7 @@ const allStdGames = db.games.filter(g =>
 g.FinalScore != null && g.FinalScore > 0 && !g.IsTeammate && !g.NoTap &&
 !_openIDs.has(g.SeriesID) && _leagueSIDs.has(g.SeriesID)
 );
-const leagueSeriesWithDates = db.series.filter(s => s.DateBowled && s.LeagueID > 0 && !s.TournamentID);
+const _scSIDs = _scoredSeriesIDs(), leagueSeriesWithDates = db.series.filter(s => s.DateBowled && s.LeagueID > 0 && !s.TournamentID && _scSIDs.has(s.SeriesID));
 const weekKey = (dateStr) => {
 const d = new Date(dateStr + 'T12:00:00');
 const thursday = new Date(d);
@@ -13752,7 +13761,7 @@ const period = sc.period || 'all';
 if (period === 'last10wks') {
 
 
-const leagueSeriesWithDates = db.series.filter(s => s.DateBowled && s.LeagueID > 0 && !s.TournamentID);
+const _scSIDs = _scoredSeriesIDs(), leagueSeriesWithDates = db.series.filter(s => s.DateBowled && s.LeagueID > 0 && !s.TournamentID && _scSIDs.has(s.SeriesID));
 const weekKey = (dateStr) => {
 const d = new Date(dateStr + 'T12:00:00');
 const thursday = new Date(d);
@@ -13808,7 +13817,7 @@ const curAvg = scopedGames.reduce((s,g) => s + g.FinalScore, 0) / scopedGames.le
 const period = sc.period || 'all';
 let priorGames = [];
 if (period === 'last10wks') {
-const leagueSeriesWithDates = db.series.filter(s => s.DateBowled && s.LeagueID > 0 && !s.TournamentID);
+const _scSIDs = _scoredSeriesIDs(), leagueSeriesWithDates = db.series.filter(s => s.DateBowled && s.LeagueID > 0 && !s.TournamentID && _scSIDs.has(s.SeriesID));
 const weekKey = (dateStr) => {
 const d = new Date(dateStr + 'T12:00:00');
 const thursday = new Date(d);
@@ -29828,7 +29837,7 @@ const jan4 = new Date(yr, 0, 4);
 const wk = Math.ceil(((thu - jan4) / 86400000 + jan4.getDay() + 1) / 7);
 return yr + '-W'+ String(wk).padStart(2, '0');
 };
-const leagueSeriesWithDates2 = db.series.filter(s => s.DateBowled && s.LeagueID > 0 && !s.TournamentID);
+const _scSIDs2 = _scoredSeriesIDs(), leagueSeriesWithDates2 = db.series.filter(s => s.DateBowled && s.LeagueID > 0 && !s.TournamentID && _scSIDs2.has(s.SeriesID));
 const allWeeks2 = [...new Set(leagueSeriesWithDates2.map(s => _wk(s.DateBowled)))].sort((a,b)=>b.localeCompare(a));
 const last10Wks2 = new Set(allWeeks2.slice(0, 10));
 const validSIDs2 = new Set(leagueSeriesWithDates2.filter(s => last10Wks2.has(_wk(s.DateBowled))).map(s => s.SeriesID));
@@ -40682,10 +40691,10 @@ _editStatus:'', _editPriority:1, _newSnap:null, _newStatus:'tbd', _editCat:'note
 };
 var _DKM_STATUS_LABELS = {ok:'🟢 Working',partial:'🟡 Partial',broken:'🔴 Broken',tbd:'⚪ TBD'};
 </script>
-<script src="devkit.js?v=v30.278"></script>
-<script src="report.js?v=v30.278"></script>
+<script src="devkit.js?v=v30.279"></script>
+<script src="report.js?v=v30.279"></script>
 <!-- v30.157 NEW-11 step 4: ball catalog manifest check + IDB cache (same-origin, like devkit.js/report.js). Optional: if missing, the app behaves exactly as before. -->
-<script src="catalog.js?v=v30.278"></script>
+<script src="catalog.js?v=v30.279"></script>
 <script>
 /* v30.162 OFF-1: service worker (sw.js, same folder) so the app opens with
    no connection, and a request that the browser keep this app's storage.
