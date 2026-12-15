@@ -6,7 +6,7 @@
    "raw": "September 3, 3024"
   }
  ],
- "generated": "2026-12-07",
+ "generated": "2026-12-15",
  "idCollisions": [
   {
    "a": "Night Hawk",
@@ -142,7 +142,7 @@
    "identical": true
   }
  ],
- "listVersion": "2026-12-07",
+ "listVersion": "2026-12-15",
  "missingSpecs": [
   "3g-galaxy-black",
   "3g-galaxy-brown-orange-silver",
@@ -3615,6 +3615,8 @@
   "hammer-gauntlet-platinum-silver",
   "hammer-gauntlet-survivor-edition",
   "hammer-gauntlet-thor",
+  "hammer-gauntlet-vintage-navy",
+  "hammer-gauntlet-vintage-rbw-red-black-white",
   "hammer-gtr",
   "hammer-h1",
   "hammer-h2",
@@ -3655,6 +3657,8 @@
   "hammer-jigsaw-corner-cherry-royal-silver",
   "hammer-jigsaw-trap",
   "hammer-jigsaw-trick",
+  "hammer-king-spawn",
+  "hammer-king-spawn-black-uv",
   "hammer-la-raza-black-widow-special-edition",
   "hammer-made-in-usa",
   "hammer-made-in-usa-2012-purple",
@@ -4545,6 +4549,7 @@
   "motiv-jackal-clear-poly",
   "motiv-jackal-pro-purple-black",
   "motiv-jackal-spare",
+  "motiv-jackal-warpath",
   "motiv-liberty",
   "motiv-max-thrill-pearl-lime-orange",
   "motiv-orion-nebula",
@@ -5021,6 +5026,7 @@
   "roto-grip-attention-star",
   "roto-grip-attention-star-s2",
   "roto-grip-attention-t",
+  "roto-grip-attention-the-way",
   "roto-grip-attention-x",
   "roto-grip-authority",
   "roto-grip-authority-figure",
@@ -5566,6 +5572,7 @@
   "storm-bite-panic-ai",
   "storm-bite-panic-x",
   "storm-bite-se",
+  "storm-bizarro",
   "storm-black-hole",
   "storm-blast",
   "storm-blaze-dna",
@@ -5699,6 +5706,7 @@
   "storm-electrify-pearl",
   "storm-electrify-solid",
   "storm-entire-domination",
+  "storm-eos",
   "storm-epic-crux",
   "storm-epic-summit",
   "storm-equinox",
@@ -6233,6 +6241,7 @@
   "storm-super-gate",
   "storm-super-gate-se",
   "storm-super-lock",
+  "storm-superman",
   "storm-super-natural",
   "storm-super-nova",
   "storm-super-power",

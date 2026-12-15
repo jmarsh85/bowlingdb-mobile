@@ -1,6 +1,6 @@
 {
  "Counts": {
-  "approved": 8084
+  "approved": 8093
  },
  "Eligibility": {
   "3g-galaxy-black": {
@@ -16351,6 +16351,14 @@
    "NoSlowOil": false,
    "SlowOil78D": false
   },
+  "hammer-gauntlet-vintage-navy": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
+  "hammer-gauntlet-vintage-rbw-red-black-white": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
   "hammer-gtr": {
    "NoSlowOil": false,
    "SlowOil78D": false
@@ -16532,6 +16540,14 @@
    "SlowOil78D": false
   },
   "hammer-jigsaw-trick": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
+  "hammer-king-spawn": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
+  "hammer-king-spawn-black-uv": {
    "NoSlowOil": false,
    "SlowOil78D": false
   },
@@ -20571,6 +20587,10 @@
    "NoSlowOil": false,
    "SlowOil78D": false
   },
+  "motiv-jackal-warpath": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
   "motiv-jackal-wild": {
    "NoSlowOil": false,
    "SlowOil78D": false
@@ -23403,6 +23423,10 @@
    "NoSlowOil": false,
    "SlowOil78D": false
   },
+  "roto-grip-attention-the-way": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
   "roto-grip-attention-x": {
    "NoSlowOil": false,
    "SlowOil78D": false
@@ -25647,6 +25671,10 @@
    "NoSlowOil": false,
    "SlowOil78D": false
   },
+  "storm-bizarro": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
   "storm-black-hole": {
    "NoSlowOil": false,
    "SlowOil78D": false
@@ -26184,6 +26212,10 @@
    "SlowOil78D": false
   },
   "storm-entire-domination": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
+  "storm-eos": {
    "NoSlowOil": false,
    "SlowOil78D": false
   },
@@ -28476,6 +28508,10 @@
    "SlowOil78D": false
   },
   "storm-super-spin-u13": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
+  "storm-superman": {
    "NoSlowOil": false,
    "SlowOil78D": false
   },
@@ -32340,5 +32376,5 @@
    "SlowOil78D": false
   }
  },
- "ListVersion": "2026-12-07"
+ "ListVersion": "2026-12-15"
 }
