@@ -286,7 +286,7 @@
      (its *_VERSION line). sw.js reads this block: it keeps the app's
      files as one matching set and never opens a mix of old and new files. Every file
      is fetched as name.js?v=APP_VERSION. Update a version here when that file changes. -->
-<script type="application/json" id="bdb-files">{"devkit.js":"v30.256","report.js":"v30.156","catalog.js":"v30.243","workbench.js":"v30.223","pinpal.js":"v30.199","awards.js":"v30.268","share.js":"v30.248","connect.js":"v30.269","challenge.js":"v30.263","chplay.js":"v30.247","practice.js":"v30.277","patterns.js":"v30.272"}</script>
+<script type="application/json" id="bdb-files">{"devkit.js":"v30.283","viz.js":"v30.285","report.js":"v30.156","catalog.js":"v30.243","workbench.js":"v30.223","pinpal.js":"v30.199","awards.js":"v30.268","share.js":"v30.248","connect.js":"v30.269","challenge.js":"v30.263","chplay.js":"v30.247","practice.js":"v30.277","patterns.js":"v30.272"}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0E0F11">
@@ -3697,7 +3697,7 @@ margin-bottom:10px; display:flex; justify-content:space-between; align-items:cen
     </div>
 
     <!-- PERFORMANCE SCREEN (v30.48, Phase D) -->
-    <div id="s-performance" class="screen" data-title="Performance">
+    <div id="s-performance" class="screen" data-title="Compare">
       <div id="perf-content"></div>
     </div>
 
@@ -3825,8 +3825,8 @@ margin-bottom:10px; display:flex; justify-content:space-between; align-items:cen
    Bump both lines (and CATALOG_JS_VERSION in catalog.js when it changes).
    v30.224 OFF-2: also bump the ?v= on the three <script src> tags at the end of
    the page, and the file list in <script id="bdb-files"> when a .js file changes. */
-const APP_VERSION = 'v30.279';
-const APP_BUILD_DATE = '2026-12-06';
+const APP_VERSION = 'v30.286';
+const APP_BUILD_DATE = '2026-12-16';
 /* catalog.js this build expects; an older file on the server shows a warning */
 const EXPECTED_CATALOG_JS = 'v30.243';
 function applyAppVersion() {
@@ -5103,7 +5103,7 @@ s.LeagueID === leagueID &&
 
 let pwaGames = 0, pwaPins = 0;
 db.games
-.filter(g => priorSeriesIDs.has(g.SeriesID) && !g.IsTeammate && g.FinalScore != null)
+.filter(g => priorSeriesIDs.has(g.SeriesID) && gameCounts(g))
 .forEach(g => { pwaGames++; pwaPins += g.FinalScore; });
 const totalPins  = pwaPins  + (cfg.manualPins  || 0);
 const totalGames = pwaGames + (cfg.manualGames || 0);
@@ -5478,7 +5478,7 @@ const seriesIDs = new Set((db.series||[])
 (!cutoffDate || (s.DateBowled||'') < cutoffDate))
 .map(s => s.SeriesID));
 (db.games||[])
-.filter(g => seriesIDs.has(g.SeriesID) && !g.IsTeammate && g.FinalScore != null)
+.filter(g => seriesIDs.has(g.SeriesID) && gameCounts(g))
 .forEach(g => { pwaGames++; pwaPins += g.FinalScore; });
 } else {
 
@@ -5859,7 +5859,7 @@ if (!_scoringLoaded) return '';
 try {
 const hdcp = hdcpForSeries(leagueID, seriesID);
 if (hdcp == null) return '';
-const games = (db.games||[]).filter(g=>g.SeriesID===seriesID&&!g.IsTeammate&&g.FinalScore!=null).length;
+const games = (db.games||[]).filter(g=>g.SeriesID===seriesID&&gameCounts(g)).length;
 if (!games) return '';
 const hTotal = scratchTotal + (hdcp * games);
 return `<div style="font-size:11px;color:var(--gold);font-weight:700;margin-top:2px">H: ${hTotal}</div>`;
@@ -5910,7 +5910,7 @@ s.handicapSnapshot = snap;
 snapshotCount++;
 
 const seriesGames = (db.games || []).filter(
-g => g.SeriesID === s.SeriesID && !g.IsTeammate && g.FinalScore != null
+g => g.SeriesID === s.SeriesID && gameCounts(g)
 );
 cumulativeGames += seriesGames.length;
 cumulativePins  += seriesGames.reduce((sum, g) => sum + g.FinalScore, 0);
@@ -7133,9 +7133,10 @@ html += `<div class="series-card-wrap">
             </div>
             <div class="lg-meta">${meta}</div>
           </div>
-          ${_lgGames.length ? `<div class="lg-stats">
+          ${_lgGames.length ? `<div class="lg-stats" onclick="event.stopPropagation();openLeagueDashboard(${l.LeagueID})" style="cursor:pointer">
             <div class="lg-avg">${_lgAvg}<small>avg</small></div>
             <div class="lg-games">${_lgGames.length} game${_lgGames.length===1?'':'s'}</div>
+            <div style="font-size:11px;font-weight:800;color:var(--teal);margin-top:2px;white-space:nowrap">Dashboard ›</div>
           </div>`: ''}
         </div>
       </div>
@@ -7783,7 +7784,7 @@ html += `<div class="mini-sc-scroll"><div class="mini-sc-grid">`;
 frames.forEach(fr => {
 const atts = db.attempts.filter(a=>a.FrameID===fr.FrameID).sort((a,b)=>a.Attempt-b.Attempt);
 const isF10 = fr.FrameNumber === 10;
-html += `<div class="sc-frame">`;
+html += `<div class="sc-frame" data-fn="${fr.FrameNumber}" onclick="event.stopPropagation();scDoneTap(${fr.FrameNumber},${gameID})">`;
 html += `<div class="sc-fn">${fr.FrameNumber}</div>`;
 
 html += `<div class="sc-bsk${isF10?' f10':''}">`;
@@ -7825,6 +7826,7 @@ html += `</div>`;
 html += `</div></div>`; 
 wrap.dataset.gameID = gameID;
 wrap.innerHTML = html;
+wrap.querySelectorAll('.sc-frame[data-fn]').forEach(cell => { const fn = +cell.dataset.fn; addLongPress(cell, () => scReopenAtFrame(gameID, fn)); });   /* v30.281 */
 wrap.classList.add('open');
 }
  
@@ -9345,10 +9347,13 @@ return null;
    own synthetic-naming convention) when no db.leaves record matches.
    */
 var SRC_WEIGHT = { user: 3, prompted: 2, auto: 1 };
+/* v30.282: leave names show pins joined by dashes (3-6-7-10). Display only: db.leaves.DisplayName
+   keeps its stored commas, so Access sync and lookups are unchanged. */
+function leaveDash(s) { return s == null ? s : String(s).replace(/\s*,\s*/g, '-'); }
 function resolveLeaveDisplayName(standingSet, leaveID) {
 if (leaveID != null && db.leaves && db.leaves.length) {
 var lv = db.leaves.find(function(l) { return l.LeaveID === leaveID; });
-if (lv && lv.DisplayName) return lv.DisplayName;
+if (lv && lv.DisplayName) return leaveDash(lv.DisplayName);
 }
 if (db.leaves && db.leaves.length) {
 var found = db.leaves.find(function(x) {
@@ -9357,7 +9362,7 @@ if (!!(x['Pin'+ p]) !== standingSet.has(p)) return false;
 }
 return true;
 });
-if (found && found.DisplayName) return found.DisplayName;
+if (found && found.DisplayName) return leaveDash(found.DisplayName);
 }
 var sp = Array.from(standingSet).sort(function(a, b) { return a - b; });
 return sp.length === 1 ? (sp[0] + '-pin') : sp.join('-');
@@ -10216,7 +10221,7 @@ var leaveLabel = '';
 if (att.LeaveID && db.leaves && db.leaves.length) {
 var lv = db.leaves.find(function(l) { return l.LeaveID === att.LeaveID; });
 
-var _lvNm = lv ? (lv.DisplayName || lv.ShortName) : null;
+var _lvNm = lv ? leaveDash(lv.DisplayName || lv.ShortName) : null;
 if (_lvNm) leaveLabel = ' — '+ _lvNm;
 }
 titleEl.textContent = 'F'+ scoredFrame + ' Att'+ scoredAtt + leaveLabel;
@@ -11694,7 +11699,7 @@ if (frame) {
 const a1 = frameAttempts(frame.FrameID).find(a=>a.Attempt===1);
 if (a1?.LeaveID) {
 const lv = db.leaves.find(l=>l.LeaveID===a1.LeaveID);
-if (lv) leaveTxt = `Leave: ${lv.DisplayName}${lv.LeaveType==='Split'?' (Split)':''}`;
+if (lv) leaveTxt = `Leave: ${leaveDash(lv.DisplayName)}${lv.LeaveType==='Split'?' (Split)':''}`;
 }
 }
 }
@@ -12342,7 +12347,7 @@ const isF10 = fr.FrameNumber === 10;
 const isCur = !isComplete && G.frame === fr.FrameNumber;
 const isLocked = !isComplete && isFrameLocked(fr.FrameNumber);
 const isMoveSelected = !isComplete && MOVE.active && MOVE.selected.has(fr.FrameNumber);
-html += `<div class="sc-frame${isCur?' cur':''}${isLocked?' locked':''}${isMoveSelected?' move-sel':''}${!isComplete && MOVE.active?' move-mode':''}"${!isComplete ? ` onclick="jumpToFrame(${fr.FrameNumber})"`: ''}>`;
+html += `<div class="sc-frame${isCur?' cur':''}${isLocked?' locked':''}${isMoveSelected?' move-sel':''}${!isComplete && MOVE.active?' move-mode':''}"${!isComplete ? ` onclick="jumpToFrame(${fr.FrameNumber})"`: ` onclick="scDoneTap(${fr.FrameNumber})"`}>`;
 html += `<div class="sc-fn">${fr.FrameNumber}${isLocked ? `<span class="sc-lock" onclick="event.stopPropagation();toggleFrameLock(${fr.FrameNumber})" title="Frame locked — tap to unlock">\uD83D\uDD12</span>`: ''}</div>`;
 
 if (isF10) {
@@ -12446,6 +12451,13 @@ const fn = parseInt(cell.querySelector('.sc-fn')?.textContent || '0');
 if (fn >= 1 && fn <= 10) {
 addLongPress(cell, () => openBeerFrameModal(fn));
 }
+});
+} else {
+/* v30.281: finished card. Tap a frame = its leave; long-press = reopen the game at that frame */
+const _gid = G.gameID;
+grid.querySelectorAll('.sc-frame').forEach(cell => {
+const fn = parseInt(cell.querySelector('.sc-fn')?.textContent || '0');
+if (fn >= 1 && fn <= 10) addLongPress(cell, () => scReopenAtFrame(_gid, fn));
 });
 }
 }
@@ -13092,7 +13104,7 @@ return `<div style="display:grid;grid-template-columns:44px 1fr 40px;gap:8px;
       <div style="display:flex;justify-content:center;transform:scale(0.75);transform-origin:center">${pinHtml}</div>
       <div style="min-width:0">
         <div style="font-size:13px;font-weight:700;color:var(--t1);display:flex;align-items:center;margin-bottom:3px">
-          ${lv.DisplayName || lv.ShortName || 'Leave'}${splitBadge}
+          ${leaveDash(lv.DisplayName || lv.ShortName || 'Leave')}${splitBadge}
         </div>
         <div style="position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,0.06);overflow:hidden;margin-bottom:3px">
           <div style="height:100%;width:${pct}%;background:${barColor};border-radius:3px"></div>
@@ -14534,7 +14546,7 @@ return cls === 'up'? 'var(--teal)': cls === 'dn'? 'var(--red)': 'var(--t3)';
 function _perfEntryCardHTML() {
 /* v30.153 STA-1: thin full-width strip, flush on top of the scope bar */
 /* v30.153 STA-3: rendered inside the sticky scope bar so both stay pinned together */
-return `<div class="perf-strip" onclick="navTo('s-performance')" style="margin:0;padding:9px 14px;border-radius:12px 12px 0 0;
+return `<div class="perf-strip" onclick="openDashForCurrentLeague()" style="margin:0;padding:9px 14px;border-radius:12px 12px 0 0;
     background:linear-gradient(90deg, rgba(0,217,217,0.10), rgba(157,78,221,0.10)), var(--bg2);
     border-bottom:1px solid var(--border1);display:flex;align-items:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent">
     <span style="font-size:13px;font-weight:700;color:var(--t1);flex-shrink:0">Performance ✦</span>
@@ -15095,7 +15107,7 @@ const midIdx = Math.floor(pctCards.length / 2);
 const withDivider = pctCards.slice();
 withDivider.splice(midIdx, 0, pinBadge(r.leave));
 return `<div style="padding:9px 0;border-bottom:1px solid var(--border1)">
-        <div style="font-size:12px;font-weight:700;color:var(--t1);margin-bottom:6px;text-align:center">${r.leave.DisplayName || r.leave.ShortName || 'Leave'}</div>
+        <div style="font-size:12px;font-weight:700;color:var(--t1);margin-bottom:6px;text-align:center">${leaveDash(r.leave.DisplayName || r.leave.ShortName || 'Leave')}</div>
         <div style="display:flex;align-items:center;gap:10px">${withDivider.join('')}</div>
       </div>`;
 }).join('') : `<div style="color:var(--t3);font-size:12px;text-align:center;padding:16px 0">No leave types shared across all ${slotData.length} leagues yet</div>`}
@@ -15303,6 +15315,7 @@ el.innerHTML = `<div style="padding:24px 16px;color:var(--t3);font-size:13px">
 }
 function _renderPerformanceInner(el) {
 const sc = _perfGetScope();
+if (sc.mode !== 'cmp' && sc.mode !== 'ctr') sc.mode = 'cmp';   /* v30.285: Single League lives on Dash A; this screen is Compare */
 
 
 
@@ -15451,7 +15464,7 @@ return `<div onclick="perfSetMode('${mode}')" style="flex:1;text-align:center;pa
 }
 const modeBarHTML = `
     <div style="display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid var(--border1);background:var(--bg1)">
-      ${modeChip('sv', 'Single League')}${modeChip('cmp', 'Compare Leagues')}${modeChip('ctr', 'Compare Centers')}
+      ${modeChip('cmp', 'Compare Leagues')}${modeChip('ctr', 'Compare Centers')}
     </div>`;
 
 if (sc.mode === 'cmp'|| sc.mode === 'ctr') {
@@ -16285,7 +16298,10 @@ const leavesHTML = `
       <button class="btn btn-ghost" style="width:100%;margin-top:12px;font-size:13px"
         onclick="navTo('s-leaves')">View All Leaves ▶</button>
     </div>`;
-return metricsHTML + leavesHTML;
+/* v30.284 RD-2: by-game chart on top, "what moves your score" under the leaves */
+const vzTop = _vzCard('vz-spare-card', () => vizSpareCardHTML(gameIDs));
+const vzBot = _vzCard('vz-score-card', () => vizScoreCardHTML());
+return vzTop + metricsHTML + leavesHTML + vzBot;
 }
  
 function _statsTabBalls(games, sc) {
@@ -16638,7 +16654,7 @@ return `<div style="display:grid;grid-template-columns:44px 1fr 40px;gap:8px;
       <div style="display:flex;justify-content:center;transform:scale(0.72);transform-origin:center">${pinHtml}</div>
       <div style="min-width:0">
         <div style="font-size:12px;font-weight:700;color:var(--t1);display:flex;align-items:center;flex-wrap:wrap;margin-bottom:3px">
-          ${lv.DisplayName || lv.ShortName || 'Leave'}${splitBadge}
+          ${leaveDash(lv.DisplayName || lv.ShortName || 'Leave')}${splitBadge}
         </div>
         <div style="position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,0.06);overflow:hidden">
           <div style="height:100%;width:${pct}%;background:${barColor};border-radius:3px"></div>
@@ -16755,7 +16771,7 @@ return '<div style="display:grid;grid-template-columns:22px 56px 1fr 46px;gap:8p
 +'<div style="display:flex;justify-content:center;transform:scale(0.75);transform-origin:center">'+pinHtml+'</div>'
 +'<div style="min-width:0">'
 +'<div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:3px;display:flex;align-items:center;flex-wrap:wrap">'
-+(lv.DisplayName||lv.ShortName||'Leave '+lv.LeaveID)+splitBadge
++leaveDash(lv.DisplayName||lv.ShortName||'Leave '+lv.LeaveID)+splitBadge
 +'</div>'
 +'<div style="position:relative;height:7px;border-radius:4px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);overflow:hidden;margin-bottom:5px">'
 +'<div style="height:100%;width:'+barW+'%;background:linear-gradient(90deg,'+barColor+','+barColor+'B0);border-radius:4px;transition:width 0.7s cubic-bezier(0.4,0,0.2,1)"></div>'
@@ -16871,25 +16887,28 @@ return nA < nB ? -1 : nA > nB ? 1 : 0;
 });
 }
 
+/* v30.281 RD-3: one segmented control for the range, sort as chips */
 function filterBtn(label, val) {
-var active = (_leavesFilter === val) ? 'background:var(--teal);color:#000;border-color:var(--teal);': '';
-return '<button class="btn btn-ghost" style="font-size:12px;padding:5px 12px;'+ active + '"'
+var on = _leavesFilter === val;
+return '<button style="flex:1;border:none;border-radius:9px;padding:7px 2px;font-size:12px;font-weight:700;cursor:pointer;'
++ (on ? 'background:rgba(255,255,255,0.09);color:var(--t1)' : 'background:transparent;color:var(--t2)') + '"'
 + ' onclick="setLeavesScreenFilter(this)" data-lf="'+ val + '">'+ label + '</button>';
 }
 function sortBtn(label, val) {
-var active = (_leavesSort === val) ? 'color:var(--teal);border-bottom:2px solid var(--teal);': 'color:var(--t3);border-bottom:2px solid transparent;';
-return '<button style="background:none;border:none;border-bottom:2px solid;padding:4px 2px;font-size:12px;font-weight:700;cursor:pointer;'+ active + '"'
+var on = _leavesSort === val;
+return '<button style="border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;cursor:pointer;background:transparent;'
++ 'border:1px solid ' + (on ? 'color-mix(in srgb,var(--teal) 60%,transparent)' : 'var(--border1)') + ';color:' + (on ? 'var(--teal)' : 'var(--t2)') + '"'
 + ' onclick="setLeavesScreenSort(this)" data-ls="'+ val + '">'+ label + '</button>';
 }
-var filterBar = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">'
+var filterBar = '<div style="display:flex;gap:2px;margin-bottom:10px;background:rgba(0,0,0,0.25);border:1px solid var(--border1);border-radius:12px;padding:3px">'
 + filterBtn('All', 'all') + filterBtn('Last 100', '100')
 + filterBtn('Last 50', '50') + filterBtn('Last 30', '30')
 + '</div>';
-var sortBar = '<div style="display:flex;gap:14px;align-items:center;margin-bottom:12px">'
-+ '<span style="font-size:11px;color:var(--t3);font-weight:700">Sort:</span>'
-+ sortBtn('Freq', 'freq') + sortBtn('Conv%', 'conv') + sortBtn('Name', 'name')
+var sortBar = '<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">'
++ '<span style="font-size:11px;color:var(--t3);font-weight:700;margin-right:2px">Sort</span>'
++ sortBtn('Freq', 'freq') + sortBtn('Conv %', 'conv') + sortBtn('Name', 'name')
 + '</div>';
-var meta = '<div style="font-size:11px;color:var(--t3);margin-bottom:10px">'
+var meta = '<div style="font-size:11px;color:var(--t3);margin-bottom:6px">'
 + gamePool.length + ' game'+ (gamePool.length !== 1 ? 's': '')
 + ' · standard only · frames 1–9 first ball'
 + (allLeaves.length ? ' · '+ allLeaves.length + ' leaves': '')
@@ -16914,12 +16933,12 @@ var lvID = lv.LeaveID;
 var _alignIdx = _leavesAlignMap.length;
 _leavesAlignMap.push(lvID);
 var isSplit = lv.LeaveType === 'Split';
-var barColor = isSplit ? 'var(--sedona)': '#B08DD9';
+var barColor = isSplit ? 'var(--sedona)': 'var(--teal)';
 
 var bsk = '';
 for (var p = 1; p <= 10; p++) bsk += (lv['Pin'+ p] ? 'S': 'B');
 var pinHtml = '';
-try { pinHtml = leavePinHTML(bsk); } catch(err) {}
+try { pinHtml = leavePinHTML(bsk, { tap: false, color: isSplit ? 'var(--sedona)' : null }); } catch(err) {}
 
 var splitBadge = isSplit
 ? '<span style="font-size:9px;background:rgba(220,80,60,0.18);color:var(--sedona);'
@@ -16958,14 +16977,14 @@ return '<div style="display:grid;grid-template-columns:44px 1fr 44px;gap:8px;'
 + 'align-items:center;padding:10px 0;border-bottom:1px solid var(--border1)'
 + ';cursor:pointer" onclick="openLeaveDetail(' + _alignIdx + ')">'
 
-+ '<div style="display:flex;justify-content:center;transform:scale(0.75);transform-origin:center">'+ pinHtml + '</div>'
++ '<div style="display:flex;justify-content:center;transform:scale(0.8);transform-origin:center">'+ pinHtml + '</div>'
 
 + '<div style="min-width:0">'
-+ '<div style="font-size:13px;font-weight:700;color:var(--t1);display:flex;align-items:center;flex-wrap:wrap;margin-bottom:3px">'
-+ (lv.DisplayName || lv.ShortName || 'Leave') + splitBadge + angleBadge
++ '<div style="font-size:14px;font-weight:800;color:var(--t1);display:flex;align-items:center;flex-wrap:wrap;margin-bottom:4px">'
++ leaveDash(lv.DisplayName || lv.ShortName || 'Leave') + splitBadge + angleBadge
 + '</div>'
-+ '<div style="position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,0.06);overflow:hidden;margin-bottom:4px">'
-+ '<div style="height:100%;width:'+ pct + '%;background:'+ barColor + ';border-radius:3px"></div>'
++ '<div style="position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,0.06);overflow:hidden;margin-bottom:5px">'
++ '<div style="height:100%;width:'+ pct + '%;background:linear-gradient(90deg,color-mix(in srgb,'+ barColor + ' 65%,#000),'+ barColor + ');border-radius:3px"></div>'
 + '</div>'
 + '<div style="font-size:11px;color:var(--t3)">'
 + e.opps + ' opp'+ (e.opps !== 1 ? 's': '') + ' · '+ e.conv + '/'+ e.opps
@@ -16973,7 +16992,7 @@ return '<div style="display:grid;grid-template-columns:44px 1fr 44px;gap:8px;'
 + '</div>'
 + '</div>'
 
-+ '<div style="text-align:right;font-size:17px;font-weight:800;color:'+ barColor + '">'+ pct + '%</div>'
++ '<div style="text-align:right;font-size:19px;font-weight:900;color:'+ barColor + '">'+ pct + '%</div>'
 + bestPart
 + '</div>';
 }).join('');
@@ -17070,7 +17089,7 @@ var style = _leaveAlignStyle;
 var lv = typeof leaveID === 'number'
 ? db.leaves.find(function(l) { return l.LeaveID === leaveID; })
 : null;
-var name = lv ? (lv.DisplayName || lv.ShortName || 'Leave') : ('Leave '+ leaveID);
+var name = lv ? leaveDash(lv.DisplayName || lv.ShortName || 'Leave') : ('Leave '+ leaveID);
 var align = getSpareAlignment(leaveID, style) || {};
 
 
@@ -17175,24 +17194,33 @@ function setLeavesScreenSort(btn) {
 _leavesSort = btn.getAttribute('data-ls') || 'freq';
 renderLeavesScreen();
 }
-function leavePinHTML(bsk) {
+/* v30.281 RD-3: the leave deck. One drawer for every leave picture in the app.
+   bsk: 10 chars, 'S' = standing. opts: { size (px width, default 58), nums (pin numbers),
+   base (deck plate), tap (default true: tapping opens Leave Detail for this leave),
+   color (standing-pin colour, default the accent) }. Same footprint as the old dot
+   triangle at the default size, so existing scale() wrappers keep working. */
+function leavePinHTML(bsk, opts) {
 if (!bsk || bsk.length < 10) return '';
-
-
-const p = bsk.split('');
-const dot = (i) => {
-const standing = p[i] === 'S';
-return `<div style="width:12px;height:12px;border-radius:50%;
-      background:${standing?'var(--teal)':'rgba(255,255,255,0.12)'};
-      border:1.5px solid ${standing?'var(--teal)':'rgba(255,255,255,0.18)'};
-      ${standing?'box-shadow:0 0 5px rgba(0,217,217,0.6)':''}"></div>`;
-};
-return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
-    <div style="display:flex;gap:3px">${dot(6)}${dot(7)}${dot(8)}${dot(9)}</div>
-    <div style="display:flex;gap:3px">${dot(3)}${dot(4)}${dot(5)}</div>
-    <div style="display:flex;gap:3px">${dot(1)}${dot(2)}</div>
-    <div style="display:flex;gap:3px">${dot(0)}</div>
-  </div>`;
+opts = opts || {};
+var W = opts.size || 58, k = W / 58, r = 5.6 * k, H = Math.round(52 * k * 10) / 10;
+var XY = { 7: [0, 0], 8: [1, 0], 9: [2, 0], 10: [3, 0], 4: [0.5, 1], 5: [1.5, 1], 6: [2.5, 1], 2: [1, 2], 3: [2, 2], 1: [1.5, 3] };
+var col = opts.color || 'var(--teal)';
+var s = '<svg class="lv-deck" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="display:block;overflow:visible">';
+if (opts.base) s += '<rect x="' + (1 * k) + '" y="' + (0.5 * k) + '" width="' + (W - 2 * k) + '" height="' + (H - 1 * k) + '" rx="' + (9 * k) + '" style="fill:rgba(255,255,255,0.03);stroke:var(--border1);stroke-width:1"/>';
+for (var p = 1; p <= 10; p++) {
+var cx = (8 + XY[p][0] * 14) * k, cy = (7.4 + XY[p][1] * 12.4) * k, on = bsk.charAt(p - 1) === 'S';
+if (on) {
+s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.6) + '" style="fill:' + col + ';opacity:0.22"/>';
+s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" style="fill:' + col + ';stroke:rgba(255,255,255,0.55);stroke-width:' + (0.8 * k) + '"/>';
+s += '<circle cx="' + (cx - r * 0.34) + '" cy="' + (cy - r * 0.36) + '" r="' + (r * 0.34) + '" style="fill:#fff;opacity:0.42"/>';
+} else {
+s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" style="fill:rgba(255,255,255,0.06);stroke:rgba(255,255,255,0.17);stroke-width:1"/>';
+}
+if (opts.nums) s += '<text x="' + cx + '" y="' + (cy + r * 0.38) + '" text-anchor="middle" style="font-size:' + (r * 1.02) + 'px;font-weight:800;fill:' + (on ? '#fff' : 'var(--t3)') + '">' + p + '</text>';
+}
+s += '</svg>';
+if (opts.tap === false) return s;
+return '<span class="lv-deck-tap" role="button" aria-label="Open leave detail" style="display:inline-block;cursor:pointer" onclick="event.stopPropagation();openLeaveDetailByKey(\'' + bsk + '\')">' + s + '</span>';
 }
 /* ── LEAVE DETAIL (v30.248) ───────────────────────────────────
    Opened from a Leave Library row (s-leave-detail). One leave's history
@@ -17313,30 +17341,148 @@ if (id == null) return;
 _ldKey = id;
 navTo('s-leave-detail');
 }
+/* v30.281 RD-3: open Leave Detail from any leave picture, by its pins (bsk, 'S' = standing).
+   Picks the leave with history in ldScan() whose pins match; several leave rows can share
+   one pin set, so the one with the most tries wins. */
+function openLeaveDetailByKey(bsk) {
+if (!bsk || bsk.length < 10) return;
+var D = ldScan(), cnt = {}, best = null;
+D.events.forEach(function(e) { cnt[e.key] = (cnt[e.key] || 0) + 1; });
+Object.keys(D.leaves).forEach(function(k) {
+var lv = D.leaves[k];
+for (var p = 1; p <= 10; p++) { if (!!lv['Pin' + p] !== (bsk.charAt(p - 1) === 'S')) return; }
+if (!best || (cnt[lv.LeaveID] || 0) > (cnt[best.LeaveID] || 0)) best = lv;
+});
+if (!best || !cnt[best.LeaveID]) { toast('No history for this leave yet'); return; }
+var bg = document.getElementById('modal-bg');
+if (bg && bg.classList.contains('open')) closeModal();
+_ldKey = best.LeaveID;
+if (getCurrentScreen() === 's-leave-detail') renderLeaveDetail(); else navTo('s-leave-detail');
+}
+/* the first leave of a frame as a bsk: frames 1-9 first ball, 10th-frame first fresh rack */
+function scFrameLeaveKey(gameID, fn) {
+var fr = db.frames.find(function(f) { return f.GameID === gameID && f.FrameNumber === fn; });
+if (!fr) return null;
+var at = db.attempts.filter(function(a) { return a.FrameID === fr.FrameID; });
+var a1 = at.find(function(a) { return a.Attempt === 1; }), a2 = at.find(function(a) { return a.Attempt === 2; });
+var src = null;
+if (a1 && a1.Pinfall != null && a1.Pinfall < 10) src = a1;
+else if (fn === 10 && a1 && a1.Pinfall === 10 && a2 && a2.Pinfall != null && a2.Pinfall < 10) src = a2;
+if (!src) return null;
+var st = getLeaveFromAtt(src);
+if (!st.size) return null;
+var b = ''; for (var p = 1; p <= 10; p++) b += st.has(p) ? 'S' : 'B';
+return b;
+}
+var _scLpAt = 0;
+/* tap on a frame of a finished scorecard: open that frame's leave */
+function scDoneTap(fn, gameID) {
+if (Date.now() - _scLpAt < 900) return;   /* the long-press already fired */
+var gid = gameID || G.gameID, key = scFrameLeaveKey(gid, fn);
+if (!key) { toast('No leave in frame ' + fn); return; }
+openLeaveDetailByKey(key);
+}
+/* long-press on a frame of a finished scorecard: reopen the game at that frame */
+function scReopenAtFrame(gameID, fn) {
+_scLpAt = Date.now();
+var g = db.games.find(function(x) { return x.GameID === gameID; });
+if (!g) return;
+try { haptic('light'); } catch (e) {}
+openModal('<div class="modal-title">Open frame ' + fn + '?</div>' +
+'<div style="font-size:13px;color:var(--t2);line-height:1.5;margin-bottom:14px">Game ' + (g.GameNumber || '') + ' opens in scoring at frame ' + fn +
+' so you can review or edit it. The score only changes if you change a ball.</div>' +
+'<button class="btn btn-primary" onclick="scReopenGo(' + gameID + ',' + fn + ')">Open frame ' + fn + '</button>' +
+'<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>');
+}
+function scReopenGo(gameID, fn) {
+closeModal();
+var g = db.games.find(function(x) { return x.GameID === gameID; });
+if (!g) return;
+G.seriesID = g.SeriesID;
+var baker = false;
+try { baker = bakerSeriesIsBaker(g.SeriesID); } catch (e) {}
+openGame(gameID, g.GameNumber || 1);
+if (baker) return;
+var tries = 0;
+(function waitScoring() {
+if (getCurrentScreen() === 's-scoring' && G.gameID === gameID) { try { jumpToPosition(fn, 1); } catch (e) {} return; }
+if (++tries < 60) setTimeout(waitScoring, 50);
+})();
+}
+/* v30.281 RD-3 Leave Detail visuals (mock t1.1): rolling make % area over a +/-5 career band
+   with a bead strip of the latest tries; one bar per streak; bullet bars for recent vs career. */
 function ldTrendSVG(evs, careerPct) {
-var N = 40, W = 320, H = 132, x0 = 30, x1 = 312, y0 = 10, y1 = 86, dotY = 112;
+var N = 60, W = 340, H = 138, x0 = 30, x1 = 330, y0 = 10, y1 = 96, bY = 116;
 var start = Math.max(0, evs.length - N), shown = evs.slice(start);
 if (shown.length < 2) return '';
 var step = (x1 - x0) / Math.max(1, shown.length - 1);
 var yOf = function(p) { return y1 - (y1 - y0) * p / 100; };
-var pts = [];
-shown.forEach(function(e, i) {
-var j = start + i, from = Math.max(0, j - 9), win = evs.slice(from, j + 1);
-var p = win.filter(function(x) { return x.conv; }).length / win.length * 100;
-pts.push((x0 + i * step).toFixed(1) + ',' + yOf(p).toFixed(1));
+var P = shown.map(function(e, i) {
+var j = start + i, win = evs.slice(Math.max(0, j - 9), j + 1);
+return [x0 + i * step, yOf(win.filter(function(x) { return x.conv; }).length / win.length * 100)];
 });
-var grid = [0, 50, 100].map(function(v) {
-return '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + yOf(v) + '" y2="' + yOf(v) + '" style="stroke:var(--border1);stroke-width:1"/>' +
-'<text x="' + (x0 - 4) + '" y="' + (yOf(v) + 3) + '" text-anchor="end" style="fill:var(--t3);font-size:8px">' + v + '%</text>';
-}).join('');
-var career = careerPct == null ? '' : '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + yOf(careerPct) + '" y2="' + yOf(careerPct) + '" style="stroke:var(--gold);stroke-width:1.2;stroke-dasharray:4 3"/>';
-var dots = shown.map(function(e, i) {
-return '<circle cx="' + (x0 + i * step).toFixed(1) + '" cy="' + dotY + '" r="3.2" style="fill:' + (e.conv ? 'var(--teal)' : 'var(--sedona)') + '"/>';
-}).join('');
-return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">' + grid + career +
-'<polyline points="' + pts.join(' ') + '" style="fill:none;stroke:var(--teal);stroke-width:2;stroke-linejoin:round"/>' +
-'<text x="' + x0 + '" y="' + (dotY - 8) + '" style="fill:var(--t3);font-size:8px">oldest</text>' +
-'<text x="' + x1 + '" y="' + (dotY - 8) + '" text-anchor="end" style="fill:var(--t3);font-size:8px">latest</text>' + dots + '</svg>';
+var d = 'M' + P[0][0].toFixed(1) + ',' + P[0][1].toFixed(1);
+for (var k = 0; k < P.length - 1; k++) {
+var p0 = P[k - 1] || P[k], p1 = P[k], p2 = P[k + 1], p3 = P[k + 2] || p2;
+d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ',' + Math.max(y0, Math.min(y1, p1[1] + (p2[1] - p0[1]) / 6)).toFixed(1) + ' ' +
+(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ',' + Math.max(y0, Math.min(y1, p2[1] - (p3[1] - p1[1]) / 6)).toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+}
+var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block"><defs><linearGradient id="ldA" x1="0" y1="0" x2="0" y2="1">' +
+'<stop offset="0" style="stop-color:var(--teal);stop-opacity:0.45"/><stop offset="1" style="stop-color:var(--teal);stop-opacity:0"/></linearGradient></defs>';
+[0, 50, 100].forEach(function(v) { s += '<text x="0" y="' + (yOf(v) + 3) + '" style="fill:var(--t3);font-size:9px">' + v + '%</text>'; });
+if (careerPct != null) {
+s += '<rect x="' + x0 + '" y="' + yOf(Math.min(100, careerPct + 5)) + '" width="' + (x1 - x0) + '" height="' + (yOf(Math.max(0, careerPct - 5)) - yOf(Math.min(100, careerPct + 5))) + '" style="fill:var(--gold);opacity:0.09"/>' +
+'<line x1="' + x0 + '" x2="' + x1 + '" y1="' + yOf(careerPct) + '" y2="' + yOf(careerPct) + '" style="stroke:var(--gold);stroke-width:1;stroke-dasharray:4 4;opacity:0.85"/>' +
+'<text x="' + x1 + '" y="' + (yOf(careerPct) - 4) + '" text-anchor="end" style="fill:var(--gold);font-size:9px">career ' + careerPct + '%</text>';
+}
+s += '<path d="' + d + ' L' + P[P.length - 1][0].toFixed(1) + ',' + y1 + ' L' + x0 + ',' + y1 + ' Z" style="fill:url(#ldA)"/>' +
+'<path d="' + d + '" style="fill:none;stroke:var(--teal);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>';
+var bw = Math.max(1.5, Math.min(4, step - 1));
+shown.forEach(function(e, i) { s += '<rect x="' + (x0 + i * step - bw / 2).toFixed(1) + '" y="' + bY + '" width="' + bw.toFixed(1) + '" height="12" rx="' + (bw / 2).toFixed(1) + '" style="fill:' + (e.conv ? 'var(--teal)' : 'var(--sedona)') + ';opacity:' + (e.conv ? 0.8 : 1) + '"/>'; });
+s += '<text x="' + x0 + '" y="' + (H - 0) + '" style="fill:var(--t3);font-size:8px">oldest</text><text x="' + x1 + '" y="' + H + '" text-anchor="end" style="fill:var(--t3);font-size:8px">latest</text>';
+return s + '</svg>';
+}
+/* streak runs in time order for a scope (same rules as ldStreaks): returns { runs: [n...], current } */
+function ldRunList(evs, scope) {
+var gk = scope === 'night' ? function(e) { return e.seriesID; } : scope === 'league' ? function(e) { return e.grp; } : function() { return 0; };
+var runs = [], cur = 0, prev;
+evs.forEach(function(e) {
+var k = gk(e);
+if (k !== prev) { if (cur) runs.push(cur); cur = 0; prev = k; }
+if (e.conv) cur++; else { if (cur) runs.push(cur); cur = 0; }
+});
+return { runs: runs, current: cur };
+}
+function ldRunsSVG(evs, scope) {
+var R = ldRunList(evs, scope), list = R.runs.slice(-23), hasCur = R.current > 0;
+if (hasCur) list.push(R.current);
+if (!list.length) return '';
+var best = Math.max.apply(null, R.runs.concat([R.current])), mx = Math.max.apply(null, list.concat([1]));
+var tot = R.runs.reduce(function(a, b) { return a + b; }, 0) + R.current, nr = R.runs.length + (hasCur ? 1 : 0), avg = nr ? tot / nr : 0;
+var W = 340, H = 112, x0 = 6, x1 = 334, base = H - 18, top = 16, w = (x1 - x0) / list.length;
+var yOf = function(v) { return base - v / mx * (base - top); };
+var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
+list.forEach(function(v, i) {
+var isCur = hasCur && i === list.length - 1, isBest = v === best, x = x0 + i * w + 1.5, bh = Math.max(2, base - yOf(v));
+s += '<rect x="' + x.toFixed(1) + '" y="' + (base - bh).toFixed(1) + '" width="' + Math.max(2, w - 3).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" style="fill:' +
+(isCur ? 'none' : isBest ? 'var(--gold)' : 'var(--teal)') + ';stroke:' + (isCur ? 'var(--teal)' : 'none') + ';stroke-width:1.5;' + (isCur ? 'stroke-dasharray:3 2;' : '') + 'opacity:' + (isBest || isCur ? 1 : 0.7) + '"/>';
+if (isBest || isCur) s += '<text x="' + (x + (w - 3) / 2).toFixed(1) + '" y="' + (base - bh - 4).toFixed(1) + '" text-anchor="middle" style="font-size:9.5px;font-weight:800;fill:' + (isBest ? 'var(--gold)' : 'var(--teal)') + '">' + v + '</text>';
+});
+s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + yOf(avg).toFixed(1) + '" y2="' + yOf(avg).toFixed(1) + '" style="stroke:var(--t2);stroke-dasharray:3 3;opacity:0.6"/>' +
+'<text x="' + x1 + '" y="' + (yOf(avg) - 3).toFixed(1) + '" text-anchor="end" style="font-size:9px;fill:var(--t2)">avg ' + (Math.floor(avg * 10) / 10).toFixed(1) + '</text>' +
+'<text x="' + x0 + '" y="' + (H - 3) + '" style="font-size:9px;fill:var(--t3)">older runs</text><text x="' + x1 + '" y="' + (H - 3) + '" text-anchor="end" style="font-size:9px;fill:var(--t3)">now</text>';
+return s + '</svg>';
+}
+/* one bullet bar: v% with a career tick */
+function ldBullet(lbl, c, n, car) {
+var v = n ? c / n * 100 : 0, col = lbl === 'Career' ? 'var(--t1)' : v >= car + 5 ? 'var(--teal)' : v <= car - 5 ? 'var(--sedona)' : 'var(--t1)';
+return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border1)">' +
+'<div style="width:58px;font-size:12px;color:var(--t2)">' + lbl + '</div>' +
+'<div style="position:relative;flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,0.05);overflow:hidden">' +
+'<div style="position:absolute;left:0;top:0;bottom:0;width:' + v.toFixed(1) + '%;border-radius:6px;background:' + (lbl === 'Career' ? 'rgba(255,255,255,0.22)' : 'linear-gradient(90deg,color-mix(in srgb,var(--teal) 70%,#000),var(--teal))') + '"></div>' +
+'<div style="position:absolute;top:0;bottom:0;width:2px;left:calc(' + car + '% - 1px);background:#fff;opacity:0.65"></div></div>' +
+'<div style="width:42px;text-align:right;font-size:15px;font-weight:800;color:' + col + '">' + Math.round(v) + '%</div>' +
+'<div style="width:50px;text-align:right;font-size:11px;color:var(--t3)">' + c + '/' + n + '</div></div>';
 }
 function renderLeaveDetail() {
 var el = document.getElementById('leave-detail-content');
@@ -17345,27 +17491,24 @@ var D = ldScan(), key = _ldKey;
 var evs = D.events.filter(function(e) { return e.key === key; });
 var lv = D.leaves[key] || (typeof key === 'number' ? db.leaves.find(function(l) { return l.LeaveID === key; }) : null);
 if (!lv || !evs.length) { el.innerHTML = '<div style="padding:40px 16px;text-align:center;color:var(--t3);font-size:13px">No history for this leave yet.</div>'; return; }
-var card = function(inner, title) { return '<div style="background:var(--bg2);border:1px solid var(--border1);border-radius:12px;padding:12px 14px;margin:0 14px 12px">' + (title ? '<div style="font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--t3);margin-bottom:8px">' + title + '</div>' : '') + inner + '</div>'; };
+var card = function(inner, title) { return '<div style="background:linear-gradient(180deg,var(--bg2),color-mix(in srgb,var(--bg2) 70%,#000));border:1px solid var(--border1);border-radius:16px;padding:13px 14px;margin:0 14px 12px">' + (title ? '<div style="font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3);margin-bottom:8px">' + title + '</div>' : '') + inner + '</div>'; };
 var made = function(list) { return list.filter(function(e) { return e.conv; }).length; };
 var n = evs.length, c = made(evs), car = ldPct(c, n);
 var isSplit = lv.LeaveType === 'Split';
 var bsk = ''; for (var p = 1; p <= 10; p++) bsk += lv['Pin' + p] ? 'S' : 'B';
 var fd = function(s) { return s ? fmtDate(s, { month: 'short', day: 'numeric', year: 'numeric' }) : '\u2014'; };
-/* header */
-var h = '<div style="display:flex;align-items:center;gap:14px;padding:14px 16px 12px">' +
-'<div style="transform:scale(1.15);transform-origin:center">' + leavePinHTML(bsk) + '</div>' +
-'<div style="min-width:0"><div style="font-size:20px;font-weight:800;color:var(--t1)">' + ldEsc(lv.DisplayName || lv.ShortName || 'Leave') +
-(isSplit ? ' <span style="font-size:10px;background:rgba(220,80,60,0.18);color:var(--sedona);border-radius:4px;padding:2px 5px;vertical-align:middle">SPLIT</span>' : '') + '</div>' +
-'<div style="font-size:12px;color:var(--t2);margin-top:2px">Converted ' + c + ' of ' + n + ' \u00b7 career ' + car + '%</div></div></div>';
-/* recent vs career */
-var tile = function(lbl, list) {
-if (!list.length) return '';
-var pc = ldPct(made(list), list.length), col = pc >= car + 5 ? 'var(--teal)' : pc <= car - 5 ? 'var(--sedona)' : 'var(--t1)';
-return '<div style="flex:1;text-align:center"><div style="font-size:10px;font-weight:700;color:var(--t3);letter-spacing:0.4px">' + lbl + '</div>' +
-'<div style="font-size:22px;font-weight:800;color:' + col + '">' + pc + '%</div><div style="font-size:10px;color:var(--t3)">' + made(list) + '/' + list.length + '</div></div>';
-};
-var tiles = '<div style="display:flex;gap:4px">' + tile('LAST 10', evs.slice(-10)) + (n > 10 ? tile('LAST 30', evs.slice(-30)) : '') + tile('CAREER', evs) + '</div>' +
-'<div style="font-size:10px;color:var(--t3);margin-top:8px;text-align:center">Accent colour = 5+ points above career, red = 5+ below</div>';
+/* header (v30.281: deck hero) */
+var _single = 0; for (var q = 1; q <= 10; q++) if (lv['Pin' + q]) _single++;
+var chipH = function(t, hot) { return '<span style="display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 9px;margin:0 5px 0 0;border:1px solid ' + (hot ? 'color-mix(in srgb,var(--teal) 60%,transparent)' : 'var(--border1)') + ';color:' + (hot ? 'var(--teal)' : 'var(--t2)') + '">' + t + '</span>'; };
+var h = '<div style="margin:12px 14px;padding:16px;border-radius:18px;border:1px solid var(--border1);background:linear-gradient(180deg,var(--bg2),color-mix(in srgb,var(--bg2) 70%,#000));display:flex;align-items:center;gap:16px">' +
+'<div style="flex-shrink:0">' + leavePinHTML(bsk, { size: 112, nums: true, base: true, tap: false, color: isSplit ? 'var(--sedona)' : null }) + '</div>' +
+'<div style="min-width:0"><div style="font-size:22px;font-weight:900;color:var(--t1);letter-spacing:-0.3px">' + ldEsc(leaveDash(lv.DisplayName || lv.ShortName || 'Leave')) + '</div>' +
+'<div style="margin:4px 0 6px">' + (isSplit ? chipH('Split', true) : _single === 1 ? chipH('Single pin', true) : chipH(_single + ' pins', false)) + '</div>' +
+'<div style="font-size:34px;font-weight:900;line-height:1;color:var(--teal)">' + car + '%</div>' +
+'<div style="font-size:11.5px;color:var(--t3);margin-top:3px">' + c + ' of ' + n + ' converted</div></div></div>';
+/* recent vs career (v30.281: bullet bars) */
+var tiles = ldBullet('Last 10', made(evs.slice(-10)), Math.min(10, n), car) + (n > 10 ? ldBullet('Last 30', made(evs.slice(-30)), Math.min(30, n), car) : '') + ldBullet('Career', c, n, car) +
+'<div style="font-size:10px;color:var(--t3);margin-top:6px;line-height:1.5">White tick = career. Accent = 5+ points above career, red = 5+ below.</div>';
 /* how often it's left */
 var nG = D.framedGames.length, rec = D.framedGames.slice(-30), recIDs = {};
 rec.forEach(function(g) { recIDs[g.id] = true; });
@@ -17378,19 +17521,20 @@ var often = '<div style="display:flex;gap:4px;text-align:center">' +
 '<div style="flex:1"><div style="font-size:10px;font-weight:700;color:var(--t3)">PER SERIES</div><div style="font-size:20px;font-weight:800;color:var(--t1)">' + f2(n / Math.max(1, D.nights)) + '</div><div style="font-size:10px;color:var(--t3)">in ' + Object.keys(nights).length + ' of ' + D.nights + ' nights</div></div></div>';
 /* streaks */
 var sc = ldScope(), S = ldStreaks(evs, sc);
-var chip = function(v, lbl) { var on = v === sc; return '<button onclick="ldSetScope(\'' + v + '\')" style="flex:1;padding:6px 0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ' + (on ? 'var(--teal)' : 'var(--border1)') + ';background:' + (on ? 'rgba(0,217,217,0.12)' : 'transparent') + ';color:' + (on ? 'var(--teal)' : 'var(--t2)') + '">' + lbl + '</button>'; };
+var chip = function(v, lbl) { var on = v === sc; return '<button onclick="ldSetScope(\'' + v + '\')" style="flex:1;padding:6px 0;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;border:none;background:' + (on ? 'rgba(255,255,255,0.09)' : 'transparent') + ';color:' + (on ? 'var(--t1)' : 'var(--t2)') + '">' + lbl + '</button>'; };
 var _skipN = S.best && S.best.n > 1 ? nightsBelowLevel(S.best.from.date, S.best.to.date, 'pins', sc === 'all' ? null : S.best.to.grp) : 0;   // v30.265
 var bestTxt = S.best ? (S.best.n > 1 ? fd(S.best.from.date) + ' \u2013 ' + fd(S.best.to.date) : fd(S.best.to.date)) + (sc !== 'all' ? ' \u00b7 ' + ldEsc(D.grpLabel[S.best.to.grp] || '') : '') +
   (_skipN ? '<br><span class="streak-gap">non-continuous: ' + _skipN + ' night' + (_skipN > 1 ? 's' : '') + ' without pin leaves</span>' : '') : 'no conversions yet';
 var curLbl = sc === 'night' ? 'last night it came up' : sc === 'league' ? 'in ' + ldEsc(D.grpLabel[evs[n - 1].grp] || 'the latest league') : 'right now';
-var big = function(lbl, v, sub) { return '<div style="flex:1;text-align:center"><div style="font-size:10px;font-weight:700;color:var(--t3)">' + lbl + '</div><div style="font-size:24px;font-weight:800;color:var(--t1)">' + v + '</div><div style="font-size:10px;color:var(--t3);line-height:1.3">' + sub + '</div></div>'; };
+var big = function(lbl, v, sub, col) { return '<div style="flex:1;text-align:center;background:rgba(0,0,0,0.25);border:1px solid var(--border1);border-radius:12px;padding:8px 3px"><div style="font-size:10px;font-weight:700;color:var(--t3)">' + lbl + '</div><div style="font-size:24px;font-weight:900;color:' + (col || 'var(--t1)') + '">' + v + '</div><div style="font-size:10px;color:var(--t3);line-height:1.3">' + sub + '</div></div>'; };
 var avgs = ['night', 'league', 'all'].map(function(v) { var a = ldStreaks(evs, v).avg; return (v === 'night' ? 'Night' : v === 'league' ? 'League' : 'All') + ' ' + (a == null ? '\u2014' : a.toFixed(1)); }).join(' \u00b7 ');
-var streaks = '<div style="display:flex;gap:6px;margin-bottom:12px">' + chip('night', 'Night') + chip('league', 'League') + chip('all', 'All') + '</div>' +
-'<div style="display:flex;gap:4px">' + big('BEST', S.best ? S.best.n : 0, bestTxt) + big('CURRENT', S.current, curLbl) + big('AVERAGE', S.avg == null ? '\u2014' : S.avg.toFixed(1), S.conv + ' made in ' + S.runs + ' run' + (S.runs !== 1 ? 's' : '')) + '</div>' +
+var streaks = '<div style="display:flex;gap:2px;margin-bottom:12px;background:rgba(0,0,0,0.25);border:1px solid var(--border1);border-radius:12px;padding:3px">' + chip('night', 'Night') + chip('league', 'League') + chip('all', 'All') + '</div>' +
+'<div style="display:flex;gap:5px">' + big('BEST', S.best ? S.best.n : 0, bestTxt, 'var(--gold)') + big('CURRENT', S.current, curLbl, 'var(--teal)') + big('AVERAGE', S.avg == null ? '\u2014' : S.avg.toFixed(1), S.conv + ' made in ' + S.runs + ' run' + (S.runs !== 1 ? 's' : '')) + '</div>' +
+'<div style="margin-top:12px">' + ldRunsSVG(evs, sc) + '</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Each bar is one streak (makes in a row). Highlighted = best, outlined = the one you are on.</div>' +
 '<div style="font-size:10px;color:var(--t3);margin-top:10px;line-height:1.5">A streak ends at a miss or at the end of the ' + (sc === 'night' ? 'night' : sc === 'league' ? 'league' : 'record') + '. Average streak by scope: ' + avgs + '</div>';
 /* trend */
 var trend = ldTrendSVG(evs, car);
-var trendCard = trend ? card(trend + '<div style="font-size:10px;color:var(--t3);margin-top:4px;line-height:1.5">Line: conversion over the last 10 tries at each point. Dots: each try (accent made, red missed), last ' + Math.min(40, n) + '. Dashed line: career ' + car + '%.</div>', 'Recent form') : '';
+var trendCard = trend ? card(trend + '<div style="font-size:10px;color:var(--t3);margin-top:4px;line-height:1.5">Area: make % over the last 10 tries at each point. Band: within 5 points of career (' + car + '%). Beads: each try, last ' + Math.min(60, n) + ' (accent made, red missed).</div>', 'Recent form') : '';
 /* by league */
 var byG = {};
 evs.forEach(function(e) { var g = byG[e.grp] || (byG[e.grp] = []); g.push(e); });
@@ -18658,6 +18802,7 @@ var _ldCurrentLeagueID = null;
 var _ldExpandedHundred = { game: null, series: null };  
 async function openLeagueDashboard(leagueID) {
 _ldCurrentLeagueID = leagueID;
+_ldScopeAll = false; _ldTrendTab = 'avg';   /* v30.285: always opens on This season */
 _ldExpandedHundred = { game: null, series: null };
 await navTo('s-league-dashboard');
 renderLeagueDashboard();
@@ -19018,176 +19163,219 @@ openModal(`
     <button class="btn btn-secondary" style="width:100%;margin-top:12px" onclick="closeModal()">Close</button>
   `);
 }
+/* v30.285 RD-1 Dash A: Performance and League Dashboard merged into one scrolling page.
+   Header ring + This season | All seasons + vs all leagues | vs last season + Compare;
+   trend (Averages / Spares / Strikes); highs and lows; key numbers as bars with a comparison
+   tick; score blocks as a distribution bar (tap = split by 10s); Execution heat tiles in a
+   pop-out sheet, with counts shown per game / per series. Always opens on This season. */
+var _ldScopeAll = false;          /* All seasons (lineage) toggle; reset to This season on every open */
+var _ldTrendTab = 'avg';
+const LD_KEY_NUMBERS = ['strikePct', 'strikesPerGame', 'xOnXPct', 'longestStrikeStreak', 'sparePct', 'makeablePct', 'singlePct', 'splitPct', 'bounceBackPct'];
+const LD_PER_GAME = { strikeCount: 'game', cleanGames: 'game', count250Games: 'game', cleanSeries: 'series', count600Series: 'series', count700Series: 'series' };
+function ldSetScopeAll(on) { _ldScopeAll = !!on; _ldExpandedHundred = { game: null, series: null }; renderLeagueDashboard(); }
+function ldSetTrendTab(t) { _ldTrendTab = t; renderLeagueDashboard(); }
+function ldOpenCompare() {
+const sc = _perfGetScope();
+if (sc.mode !== 'cmp' && sc.mode !== 'ctr') sc.mode = 'cmp';
+_perfSaveScope(sc);
+navTo('s-performance');
+}
+/* the league the Home strip opens: the most recently bowled real league */
+function ldCurrentLeagueID() {
+let best = null, bestDate = '';
+db.series.forEach(s => {
+if (s.LeagueID == null || s.LeagueID === -1 || s.TournamentID != null || !s.DateBowled) return;
+const lg = db.leagues.find(l => l.LeagueID === s.LeagueID);
+if (!lg || lg.IsTeamBowl) return;
+const has = db.games.some(g => g.SeriesID === s.SeriesID && gameCounts(g) && !g.NoTap);
+if (has && String(s.DateBowled) > bestDate) { bestDate = String(s.DateBowled); best = s.LeagueID; }
+});
+return best;
+}
+function openDashForCurrentLeague() {
+const id = ldCurrentLeagueID();
+if (id == null) { toast('Bowl a league series to see the dashboard'); return; }
+openLeagueDashboard(id);
+}
+/* series and games in the current scope */
+function _ldScopeSeries(league) {
+if (!_ldScopeAll) return db.series.filter(s => s.LeagueID === league.LeagueID);
+const ids = new Set(leagueLineageMembersOrdered(league).map(l => l.LeagueID));
+ids.add(league.LeagueID);
+return db.series.filter(s => ids.has(s.LeagueID));
+}
+function _ldTrendPoints(seriesList) {
+const sids = new Set(seriesList.map(s => s.SeriesID));
+const games = db.games.filter(g => sids.has(g.SeriesID) && gameCounts(g) && !g.NoTap);
+const bySer = {};
+games.forEach(g => { (bySer[g.SeriesID] = bySer[g.SeriesID] || []).push(g); });
+const dateOf = {}; seriesList.forEach(s => { dateOf[s.SeriesID] = s.DateBowled; });
+const rates = {};
+if (_ldTrendTab !== 'avg' && typeof vizGameRates === 'function') {
+vizGameRates(games.map(g => g.GameID)).forEach(r => {
+const sid = db.games.find(g => g.GameID === r.id).SeriesID;
+const k = _ldTrendTab === 'spare' ? 'sp' : 'st';
+const a = rates[sid] || (rates[sid] = [0, 0]); a[0] += r[k][0]; a[1] += r[k][1];
+});
+}
+return Object.keys(bySer).map(sid => {
+const gs = bySer[sid];
+let v;
+if (_ldTrendTab === 'avg') v = gs.reduce((a, g) => a + g.FinalScore, 0) / gs.length;
+else { const a = rates[sid]; v = a && a[1] ? a[0] / a[1] * 100 : null; }
+return { d: dateOf[sid], v };
+}).filter(p => p.d && p.v != null).sort((a, b) => String(a.d).localeCompare(String(b.d)));
+}
 function renderLeagueDashboard() {
 const el = document.getElementById('league-dashboard-content');
 if (!el || _ldCurrentLeagueID == null) return;
+if (typeof vizRing !== 'function') {
+el.innerHTML = '<div style="padding:40px;color:var(--t3);text-align:center;font-size:13px">Loading dashboard…</div>';
+_vzLoad(renderLeagueDashboard);
+return;
+}
 const league = db.leagues.find(l => l.LeagueID === _ldCurrentLeagueID);
 if (!league) { el.innerHTML = `<div style="padding:24px;color:var(--t3)">League not found.</div>`; return; }
-const row = _leagueReportComputeRow(league);
+const ordered = leagueLineageMembersOrdered(league);
+const hasLineage = ordered.length > 1;
+if (!hasLineage) _ldScopeAll = false;
+const scopeSeries = _ldScopeSeries(league);
+const row = _ldScopeAll ? _leagueReportComputeRow(league, { seriesOverride: scopeSeries }) : _leagueReportComputeRow(league);
 if (!row) {
 el.innerHTML = `<div style="padding:24px;color:var(--t3);text-align:center">No standard games recorded for ${_escHtml(league.LeagueName)} yet.</div>`;
 return;
 }
-const ordered = leagueLineageMembersOrdered(league);
 const isCurrent = ordered.length ? ordered[ordered.length - 1].LeagueID === league.LeagueID : true;
-const _mode = ldCompareMode();
-const seasonLeague = leagueSeasonComparisonTarget(league);
+let _mode = ldCompareMode();
+const seasonLeague = _ldScopeAll ? null : leagueSeasonComparisonTarget(league);
 const seasonRow = seasonLeague ? _leagueReportComputeRow(seasonLeague) : null;
 const globalRow = _ldGlobalWindowRow(league);
-
-
-
-let cmpRow = _mode === 'season'? (seasonRow || globalRow) : (globalRow || seasonRow);
+if (_mode === 'season' && !seasonRow) _mode = 'global';
+if (_mode === 'global' && !globalRow && seasonRow) _mode = 'season';   /* v30.286: fall back like v30.279 did */
+const cmpRow = _mode === 'season' ? seasonRow : globalRow;
 const activeIsGlobal = !!cmpRow && cmpRow === globalRow;
-const _fmtWin = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'2-digit'}) : '';
-const cmpLabel = !cmpRow ? null
-: activeIsGlobal
-? 'all leagues · '+ _fmtWin(globalRow._window.from) + ' \u2013 '+ _fmtWin(globalRow._window.to)
-: _escHtml(cmpRow.league.LeagueName) + (isCurrent ? ' (previous season)': ' (current season)');
-const _tabBtn = (mode, label, enabled) => `<button onclick="${enabled ? `setLdCompareMode('${mode}')`: ''}"
-      ${enabled ? '': 'disabled'}
-      style="flex:1;padding:5px 8px;border-radius:7px;font-size:10.5px;font-weight:700;cursor:${enabled?'pointer':'default'};
-             border:1px solid ${_mode===mode&&enabled?'var(--teal)':'var(--border1)'};
-             background:${_mode===mode&&enabled?'rgba(0,217,217,0.09)':'none'};
-             color:${!enabled?'var(--t3)':(_mode===mode?'var(--teal)':'var(--t2)')};opacity:${enabled?1:0.45}">${label}</button>`;
-const cmpNote = (globalRow || seasonRow)
-? `<div style="margin-bottom:10px">
-        <div style="display:flex;gap:6px;margin-bottom:5px">
-          ${_tabBtn('global', 'vs. all leagues', !!globalRow)}
-          ${_tabBtn('season', 'vs. previous season', !!seasonRow)}
-        </div>
-        <div style="font-size:11px;color:var(--t3);text-align:center">
-          ${cmpRow ? `vs. <span style="color:var(--teal)">${cmpLabel}</span>`: 'No comparison data'}
-          ${activeIsGlobal && globalRow ? ` · ${globalRow._leagueCount} leagues, ${globalRow.gameCount} games`: ''}
-        </div>
-      </div>`
-: `<div style="font-size:11px;color:var(--t3);text-align:center;margin-bottom:10px">No comparison data yet</div>`;
-
-
-
+const _fmtWin = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' }) : '';
+const segBtn = (on, enabled, label, call) => `<button ${enabled ? `onclick="${call}"` : 'disabled'} style="flex:1;border:none;border-radius:9px;padding:6px 2px;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:${enabled ? 'pointer' : 'default'};background:${on && enabled ? 'rgba(255,255,255,0.09)' : 'transparent'};color:${!enabled ? 'var(--t3)' : on ? 'var(--t1)' : 'var(--t2)'};opacity:${enabled ? 1 : 0.5}">${label}</button>`;
+const segWrap = inner => `<div style="flex:1;display:flex;gap:2px;background:rgba(0,0,0,0.25);border:1px solid var(--border1);border-radius:12px;padding:3px">${inner}</div>`;
+const card = (inner, extra) => `<div class="stat-card" style="margin:0 14px 12px;border-radius:18px;background:linear-gradient(180deg,var(--bg2),color-mix(in srgb,var(--bg2) 70%,#000))${extra || ''}">${inner}</div>`;
+const lbl = t => `<div style="font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3)">${t}</div>`;
+/* nav */
 const allOrdered = _ldAllLeaguesOrdered();
 const navIdx = allOrdered.findIndex(l => l.LeagueID === league.LeagueID);
-const navHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
-    <button onclick="ldNavigate(-1)" ${navIdx <= 0 ? 'disabled': ''}
-      style="background:none;border:none;font-size:20px;padding:4px 8px;color:${navIdx <= 0 ? 'var(--t3)': 'var(--teal)'};cursor:${navIdx <= 0 ? 'default': 'pointer'}">‹</button>
-    <div style="flex:1;text-align:center;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escHtml(league.LeagueName)}</div>
-    <button onclick="ldNavigate(1)" ${navIdx === -1 || navIdx >= allOrdered.length - 1 ? 'disabled': ''}
-      style="background:none;border:none;font-size:20px;padding:4px 8px;color:${(navIdx === -1 || navIdx >= allOrdered.length - 1) ? 'var(--t3)': 'var(--teal)'};cursor:${(navIdx === -1 || navIdx >= allOrdered.length - 1) ? 'default': 'pointer'}">›</button>
-  </div>
-  <div style="text-align:center;font-size:10px;color:var(--t3);margin-bottom:2px">${navIdx + 1} of ${allOrdered.length} · sorted by first series date</div>
-  <div style="text-align:center;font-size:11px;color:var(--t2);margin-bottom:10px">${row.seriesCount} series · ${row.gameCount} games${league.BakerFormat ? '' : ` · <span onclick="shrLaunchLeague(${league.LeagueID})" style="color:var(--teal);font-weight:700;cursor:pointer">📤 Share</span>`}</div>`;
-
-
-
-
-
-
-
-
-
-
-
-
-
-const _trend = (row.seriesTrend || []).filter(t => t.score != null);
-const _spark = _trend.length >= 2
-? buildStatsSparkline(_trend, 'var(--teal)', 'ldhero')
-: `<div style="font-size:10px;color:var(--t3);text-align:center;padding:14px 0">Trend needs 2+ series</div>`;
-const heroRow = `<div class="stat-card ld-hero" style="margin-bottom:10px">
-    <div style="display:flex;align-items:stretch;gap:12px">
-      <div style="flex:0 0 40%;min-width:0;display:flex;flex-direction:column;justify-content:center">
-        ${_ldDeltaChip('Average', row.avg, cmpRow ? cmpRow.avg : null, { size: 'hero', decimals: 0, statKey: 'avg' })}
-        ${cmpRow ? `<div style="font-size:10px;color:var(--t3);margin-top:4px">${activeIsGlobal ? 'vs all leagues': 'vs last season'}</div>`: ''}
-      </div>
-      <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center">
-        <div style="font-size:9px;color:var(--t3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:2px">Series Avg Trend</div>
-        ${_spark}
+const canL = navIdx > 0, canR = navIdx !== -1 && navIdx < allOrdered.length - 1;
+const arrow = (dir, ok) => `<button onclick="${ok ? `ldNavigate(${dir})` : ''}" ${ok ? '' : 'disabled'} style="background:none;border:none;font-size:22px;padding:2px 6px;color:${ok ? 'var(--teal)' : 'var(--t3)'};cursor:${ok ? 'pointer' : 'default'}">${dir < 0 ? '‹' : '›'}</button>`;
+/* header */
+const clean = row.gameCount ? Math.floor((row.cleanGames || 0) / row.gameCount * 100) : 0;
+const _ctr = league.CenterID != null ? (db.centers || []).find(c => c.CenterID == league.CenterID) : null;
+const center = _ctr ? (_ctr.CenterName || '') : '';
+const mini = (v, l) => `<div style="background:rgba(0,0,0,0.28);border:1px solid var(--border1);border-radius:10px;text-align:center;padding:6px 2px"><div style="font-size:15px;font-weight:900;color:var(--purple)">${v}</div><div style="font-size:9px;font-weight:800;letter-spacing:.8px;color:var(--t3)">${l}</div></div>`;
+const header = card(`
+    <div style="display:flex;align-items:center;gap:2px;margin:-4px -6px 6px">${arrow(-1, canL)}<div style="flex:1;text-align:center;font-size:10px;color:var(--t3)">${navIdx + 1} of ${allOrdered.length} leagues</div>${arrow(1, canR)}</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div onclick="ldDrill('avg')" style="cursor:pointer">${vizRing(row.avg, 108)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:16px;font-weight:900;line-height:1.25;color:var(--t1)">${_escHtml(league.LeagueName)}</div>
+        <div style="font-size:11.5px;color:var(--t3);margin-top:2px">${center ? _escHtml(center) + ' · ' : ''}${row.seriesCount} series · ${row.gameCount} games${_ldScopeAll ? ' · ' + ordered.length + ' seasons' : ''}</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">${mini(clean + '%', 'CLEAN')}${mini(row.firstBallAvg || '—', '1ST BALL')}${mini((parseFloat(row.xOnXPct) || 0) + '%', 'X ON X')}</div>
       </div>
     </div>
-  </div>`;
-
-
-
-
-
-
-const _heatMode = _mode;
-const _heatBand = (key, val) => {
-const meta = LD_TILE_META[key];
-if (!meta) return null;
-return heatBandFor(val, ldHeatScaleFor(league, _heatMode, key), !!meta.invert);
-};
-
-
-
-
-
-
-
-
-
-
-
-
-
-const extremesRow = `<div class="stat-card ld-accent" style="margin-bottom:10px">
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">
-      ${_ldDeltaChip('High Game', row.highGame, cmpRow ? cmpRow.highGame : null, { statKey: 'highGame' })}
-      ${_ldDeltaChip('High Series', row.highSeries, cmpRow ? cmpRow.highSeries : null, { statKey: 'highSeries' })}
-      ${_ldDeltaChip('Low Game', row.lowGame, cmpRow ? cmpRow.lowGame : null, { statKey: 'lowGame' })}
-      ${_ldDeltaChip('Low Series', row.lowSeries, cmpRow ? cmpRow.lowSeries : null, { statKey: 'lowSeries' })}
+    <div style="display:flex;gap:8px;margin-top:12px">
+      ${segWrap(segBtn(!_ldScopeAll, true, 'This season', 'ldSetScopeAll(false)') + segBtn(_ldScopeAll, hasLineage, 'All seasons', 'ldSetScopeAll(true)'))}
+      ${segWrap(segBtn(_mode === 'global', !!globalRow, 'vs all leagues', "setLdCompareMode('global')") + segBtn(_mode === 'season', !!seasonRow, 'vs last season', "setLdCompareMode('season')"))}
     </div>
-  </div>`;
-
-
-
-const _tiles = ldOrderedTiles();
-const executionRow = `<div class="stat-card ld-accent" style="margin-bottom:14px">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <div style="font-size:10.5px;font-weight:700;color:var(--t3);letter-spacing:0.8px;text-transform:uppercase">Execution</div>
-      <button onclick="openLeagueDashTilePicker()"
-        style="border:1px solid var(--border2);background:none;color:var(--t3);border-radius:7px;
-               padding:3px 9px;font-size:10px;font-weight:700;cursor:pointer">Customize</button>
-    </div>
-    ${_ldHeatLegend(league, _heatMode, activeIsGlobal)}
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
-      ${_tiles.map(k => {
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+      <div style="flex:1;font-size:10.5px;color:var(--t3);line-height:1.4">${cmpRow ? (activeIsGlobal ? `vs all leagues · ${_fmtWin(globalRow._window.from)} – ${_fmtWin(globalRow._window.to)} · ${globalRow._leagueCount} leagues` : `vs ${_escHtml(cmpRow.league.LeagueName)}${isCurrent ? ' (previous season)' : ''}`) : 'No comparison data yet'}</div>
+      <button onclick="ldOpenCompare()" style="border:1px solid color-mix(in srgb,var(--teal) 55%,transparent);background:none;color:var(--teal);border-radius:999px;padding:4px 11px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap">Compare ›</button>
+      ${league.BakerFormat ? '' : `<button onclick="shrLaunchLeague(${league.LeagueID})" style="border:1px solid var(--border1);background:none;color:var(--t2);border-radius:999px;padding:4px 11px;font-size:11px;font-weight:800;cursor:pointer">Share</button>`}
+    </div>`);
+/* trend */
+const pts = _ldTrendPoints(scopeSeries);
+const ref = _ldTrendTab === 'avg' ? row.avg : _ldTrendTab === 'spare' ? (parseFloat(row.sparePct) || null) : (parseFloat(row.strikePct) || null);
+const last = pts.length ? pts[pts.length - 1].v : null;
+const tabB = (t, l) => segBtn(_ldTrendTab === t, true, l, `ldSetTrendTab('${t}')`);
+const trend = card(`
+    <div style="display:flex;align-items:center;margin-bottom:8px"><div style="flex:1">${lbl('Trend by night')}</div>${last != null ? `<div style="font-size:13px;font-weight:900;color:var(--teal)">${_ldTrendTab === 'avg' ? Math.floor(last) : Math.floor(last) + '%'} last night</div>` : ''}</div>
+    <div style="display:flex;margin-bottom:6px">${segWrap(tabB('avg', 'Averages') + tabB('spare', 'Spares') + tabB('strike', 'Strikes'))}</div>
+    ${vizTrend(pts, ref, _ldTrendTab === 'avg' ? '' : '%')}
+    <div style="font-size:10px;color:var(--t3)">Dashed line: ${_ldScopeAll ? 'all seasons' : 'this season'} ${_ldTrendTab === 'avg' ? 'average' : _ldTrendTab === 'spare' ? 'spare %' : 'strike %'}.</div>`);
+/* highs and lows */
+const hilo = card(`${lbl('Highs and lows')}
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px">
+      ${_ldDeltaChip('High Game', row.highGame, cmpRow ? cmpRow.highGame : null, { statKey: 'highGame', size: 'compact' })}
+      ${_ldDeltaChip('High Series', row.highSeries, cmpRow ? cmpRow.highSeries : null, { statKey: 'highSeries', size: 'compact' })}
+      ${_ldDeltaChip('Low Game', row.lowGame, cmpRow ? cmpRow.lowGame : null, { statKey: 'lowGame', size: 'compact' })}
+      ${_ldDeltaChip('Low Series', row.lowSeries, cmpRow ? cmpRow.lowSeries : null, { statKey: 'lowSeries', size: 'compact' })}
+    </div>`);
+/* key numbers */
+const items = LD_KEY_NUMBERS.map(k => {
 const m = LD_TILE_META[k];
-if (!m) return '';
-const v = m.pick(row);
-return _ldDeltaChip(m.label, v, cmpRow ? m.pick(cmpRow) : null,
-{ decimals: m.decimals != null ? m.decimals : 0, suffix: m.suffix || '',
-invert: !!m.invert, size: 'compact',
-heat: _heatBand(k, v), statKey: k });
-}).join('')}
-    </div>
-  </div>`;
+const v = m.pick(row), c = cmpRow ? m.pick(cmpRow) : null;
+return { key: k, label: m.label, v: v == null || isNaN(v) ? null : v, c: c == null || isNaN(c) ? null : c, suffix: m.suffix || '', dec: m.decimals || 0, inv: !!m.invert,
+max: k === 'strikesPerGame' ? 12 : k === 'longestStrikeStreak' ? 12 : null };
+});
+const keyNums = card(`<div style="display:flex;align-items:center"><div style="flex:1">${lbl('Key numbers')}</div><div style="font-size:10px;color:var(--t3)">tick = ${cmpRow ? (activeIsGlobal ? 'all leagues' : 'last season') : 'no comparison'}</div></div>
+    <div style="margin-top:6px">${vizBarRows(items)}</div>`);
+/* score blocks */
+const lgIDs = Array.from(new Set(scopeSeries.map(s => s.LeagueID)));
 const gameBlocks = buildScoreBlocks(row.gameScores, 'game');
 const seriesBlocks = buildScoreBlocks(row.seriesTotals, 'series');
-el.innerHTML = `
-    ${navHTML}
-    ${cmpNote}
-    ${heroRow}
-    ${extremesRow}
-    ${executionRow}
-    <div class="stat-card" style="margin-bottom:14px">
-      <div style="font-size:11px;font-weight:700;color:var(--t3);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:8px">Game Score Blocks</div>
-      ${_ldBlocksHTML(gameBlocks, 'game', league.LeagueID, row.gameCount)}
-    </div>
-    <div class="stat-card">
-      <div style="font-size:11px;font-weight:700;color:var(--t3);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:8px">Series Score Blocks</div>
-      ${_ldBlocksHTML(seriesBlocks, 'series', league.LeagueID, row.seriesCount)}
-    </div>
-  `;
+const segCall = kind => b => (b.tens.length === 1 && b.tens[0].min === b.tens[0].max)
+? `openScoreBlockModal('${kind}',${league.LeagueID},${b.tens[0].min},${b.tens[0].max},'${b.label}',[${lgIDs.join(',')}])`
+: `ldToggleHundred('${kind}',${b.hundred})`;
+const tenCall = kind => t => `openScoreBlockModal('${kind}',${league.LeagueID},${t.min},${t.max},'${t.label}',[${lgIDs.join(',')}])`;
+const blocks = card(`${lbl('Score blocks')}
+    <div style="font-size:12px;color:var(--t2);margin-top:10px">Games · ${row.gameCount}</div>
+    ${vizDist(gameBlocks, row.gameCount, segCall('game'), tenCall('game'), _ldExpandedHundred.game)}
+    <div style="font-size:12px;color:var(--t2);margin-top:14px">Series · ${row.seriesCount}</div>
+    ${vizDist(seriesBlocks, row.seriesCount, segCall('series'), tenCall('series'), _ldExpandedHundred.series)}
+    <div style="font-size:10px;color:var(--t3);margin-top:8px">Tap a block to split it by 10s, then a row to see those nights.</div>`);
+/* execution: heat strip preview, full tiles in a sheet */
+let strip = '';
+for (let b = 0; b < HEAT_BANDS; b++) { const st = heatBandStyle(b); strip += `<div style="flex:1;background:rgba(${st.rgb[0]},${st.rgb[1]},${st.rgb[2]},0.6)"></div>`; }
+const exec = card(`<div style="display:flex;align-items:center;gap:10px"><div style="flex:1">${lbl('Execution heat map')}
+    <div style="display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin-top:8px">${strip}</div></div>
+    <div style="color:var(--teal);font-weight:800;font-size:12px">Open ›</div></div>`, ';cursor:pointer" onclick="ldOpenExecution()');
+el.innerHTML = '<div style="height:12px"></div>' + header + trend + hilo + keyNums + blocks + exec;
+}
+function ldOpenExecution() {
+const league = db.leagues.find(l => l.LeagueID === _ldCurrentLeagueID);
+if (!league) return;
+const row = _ldScopeAll ? _leagueReportComputeRow(league, { seriesOverride: _ldScopeSeries(league) }) : _leagueReportComputeRow(league);
+if (!row) return;
+let _mode = ldCompareMode();
+const seasonLeague = _ldScopeAll ? null : leagueSeasonComparisonTarget(league);
+const seasonRow = seasonLeague ? _leagueReportComputeRow(seasonLeague) : null;
+const globalRow = _ldGlobalWindowRow(league);
+if (_mode === 'season' && !seasonRow) _mode = 'global';
+if (_mode === 'global' && !globalRow && seasonRow) _mode = 'season';   /* v30.286: fall back like v30.279 did */
+const cmpRow = _mode === 'season' ? seasonRow : globalRow;
+const activeIsGlobal = !!cmpRow && cmpRow === globalRow;
+const per = (r, k) => { const v = LD_TILE_META[k].pick(r); const d = LD_PER_GAME[k] === 'series' ? r.seriesCount : r.gameCount; return v == null || !d ? null : v / d; };
+const tiles = ldOrderedTiles().map(k => {
+const m = LD_TILE_META[k];
+if (!m) return '';
+if (LD_PER_GAME[k]) {
+return _ldDeltaChip(m.label + ' / ' + LD_PER_GAME[k], per(row, k), cmpRow ? per(cmpRow, k) : null, { decimals: 2, size: 'compact', statKey: k });
+}
+const v = m.pick(row);
+return _ldDeltaChip(m.label, v, cmpRow ? m.pick(cmpRow) : null, { decimals: m.decimals != null ? m.decimals : 0, suffix: m.suffix || '', invert: !!m.invert, size: 'compact',
+heat: heatBandFor(v, ldHeatScaleFor(league, _mode, k), !!m.invert), statKey: k });
+}).join('');
+openModal(`<div class="modal-title">Execution</div>
+    <div style="font-size:11px;color:var(--t3);margin:-4px 0 10px">${_escHtml(league.LeagueName)}${_ldScopeAll ? ' · all seasons' : ''} · ${cmpRow ? (activeIsGlobal ? 'vs all leagues' : 'vs last season') : 'no comparison'}</div>
+    ${_ldHeatLegend(league, _mode, activeIsGlobal)}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">${tiles}</div>
+    <div style="font-size:10px;color:var(--t3);margin-top:10px;line-height:1.5">Counts are shown per game or per series, so leagues of different lengths compare fairly.</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal();openLeagueDashTilePicker()">Customize</button>
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">Close</button>
+    </div>`);
 }
 
-
-
-
-
-function openScoreBlockModal(kind, leagueID, min, max, label) {
+function openScoreBlockModal(kind, leagueID, min, max, label, leagueIDs) {
 const league = db.leagues.find(l => l.LeagueID === leagueID);
-const leagueSeriesIDs = new Set(db.series.filter(s => s.LeagueID === leagueID).map(s => s.SeriesID));
+const _lgSet = new Set(leagueIDs && leagueIDs.length ? leagueIDs : [leagueID]);   /* v30.285: Dash A All seasons passes every season */
+const leagueSeriesIDs = new Set(db.series.filter(s => _lgSet.has(s.LeagueID)).map(s => s.SeriesID));
 let rowsHTML = '';
 if (kind === 'game') {
 const games = db.games.filter(g => leagueSeriesIDs.has(g.SeriesID) && g.FinalScore != null && g.FinalScore >= min && g.FinalScore <= max && !g.IsTeammate && !g.NoTap)
@@ -20047,6 +20235,24 @@ s.src = 'patterns.js?v=' + encodeURIComponent(APP_VERSION);
 s.onload = () => { if (typeof PAT !== 'undefined' && PAT.open) PAT.open(tab); else toast('Oil Patterns did not load'); };
 s.onerror = () => toast('Oil Patterns unavailable: upload patterns.js next to index.html');
 document.head.appendChild(s);
+}
+/* v30.284: viz.js chart kit (RD-2 spare/strike chart, RD-1 Dash A). One script tag, any number of callers. */
+function _vzLoad(then) {
+if (typeof vizSpareCardHTML === 'function') return then();
+if (window._vzWaiting) { window._vzWaiting.push(then); return; }
+window._vzWaiting = [then];
+const done = ok => { const w = window._vzWaiting || []; window._vzWaiting = null; if (ok) w.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
+const s = document.createElement('script');
+s.src = 'viz.js?v=' + encodeURIComponent(APP_VERSION);
+s.onload = () => done(typeof vizSpareCardHTML === 'function');
+s.onerror = () => { done(false); toast('Charts unavailable: upload viz.js next to index.html'); };
+document.head.appendChild(s);
+}
+/* a viz.js block: drawn now if the module is in, else a placeholder that fills in once it loads */
+function _vzCard(id, fn) {
+if (typeof vizSpareCardHTML === 'function') { try { return fn(); } catch (e) { console.error(e); return ''; } }
+setTimeout(() => _vzLoad(() => { const el = document.getElementById(id); if (el) el.outerHTML = fn(); }), 0);
+return '<div id="' + id + '" class="stat-card" style="margin-bottom:16px;color:var(--t3);font-size:12px;text-align:center;padding:24px">Loading chart\u2026</div>';
 }
 function _prLoad(then) {
 if (typeof prRenderOpenTab === 'function') return then();
@@ -22181,7 +22387,7 @@ scopeLabel = 'Pair '+ rec.pairKey + ' (lane has '+ soloStats.leaveN + ' of '+ LL
 var ball = stats.topBallID != null ? db.balls.find(function(b){ return b.BallID === stats.topBallID; }) : null;
 var leavesHtml = stats.topLeaves.length ? stats.topLeaves.map(function(tl) {
 var lv = db.leaves.find(function(l){ return l.LeaveID === tl.id; });
-return _escHtml(lv ? (lv.DisplayName || lv.ShortName || ('Leave #'+ tl.id)) : ('Leave #'+ tl.id)) + ' ×'+ tl.n;
+return _escHtml(lv ? leaveDash(lv.DisplayName || lv.ShortName || ('Leave #'+ tl.id)) : ('Leave #'+ tl.id)) + ' ×'+ tl.n;
 }).join(' · ') : '—';
 var catOpts = '<option value="">— Category (optional) —</option>'+
 Object.keys(LL_TAXONOMY).map(function(cat){ return '<option value="'+ _escHtml(cat) + '">'+ _escHtml(cat) + '</option>'; }).join('');
@@ -23099,7 +23305,7 @@ swapModal(
 '<div style="font-size:12px;color:var(--t3);margin-top:4px;display:flex;align-items:center;flex-wrap:wrap;gap:6px">'+
 ballImgHtml +
 '<span>'+ (ball ? (ball.BallName||ball.Brand||'—')+' · ': '') +
-'Leave: '+(leave ? leave.DisplayName : '—')+' · Side: '+sideLabel+' · Pinfall: '+(f.pinfall!=null?f.pinfall:'—')+(f.spare?' · Spare':'') + '</span>'+
+'Leave: '+(leave ? leaveDash(leave.DisplayName) : '—')+' · Side: '+sideLabel+' · Pinfall: '+(f.pinfall!=null?f.pinfall:'—')+(f.spare?' · Spare':'') + '</span>'+
 tenPinBadge +
 '</div>'+
 '</div>'+
@@ -32882,10 +33088,15 @@ function recPickerHTML(cur, fn) {
     return '<button type="button" class="rec-opt' + (k === cur ? ' on' : '') + '" data-rec="' + k + '" onclick="' + fn + '(\'' + k + '\')">' + REC_LEVELS[k] + '</button>'; }).join('') +
     '</div><div class="rec-unlock" id="rec-unlock">' + REC_UNLOCKS[cur] + '</div>';
 }
+/* v30.280: one rule for "this game counts in an average": finished (FinalScore set when frame 10 is done)
+   and above 0, not a teammate's. Home and Stats already used > 0; the series card's week / season
+   averages, the handicap totals and the handicap game counts now use the same rule, so a finished 0
+   (an empty game closed out) never pulls an average down in one place and not another. */
+function gameCounts(g) { return !!g && g.FinalScore != null && g.FinalScore > 0 && !g.IsTeammate; }
 function seriesScratch(s) {
   if (!s) return { games: 0, pins: 0 };
   if (s.ScoresTotalOnly) return { games: +s.ScoresGames || 0, pins: +s.ScoresTotal || 0 };
-  var g = (db.games || []).filter(function(x) { return x.SeriesID === s.SeriesID && !x.IsTeammate && x.FinalScore != null; });
+  var g = (db.games || []).filter(function(x) { return x.SeriesID === s.SeriesID && gameCounts(x); });
   return { games: g.length, pins: g.reduce(function(a, x) { return a + x.FinalScore; }, 0) };
 }
 /* v30.261 DATA-1: handicap totals are calculated, not frozen. Going into any night: every game counted for
@@ -37173,7 +37384,7 @@ const existingSnap = s.handicapSnapshot;
 if (existingSnap?.lockedHdcp != null) snap.lockedHdcp = existingSnap.lockedHdcp;
 s.handicapSnapshot = snap;
 const seriesGames = (db.games || []).filter(
-g => g.SeriesID === s.SeriesID && !g.IsTeammate && g.FinalScore != null
+g => g.SeriesID === s.SeriesID && gameCounts(g)
 );
 cumulativeGames += seriesGames.length;
 cumulativePins  += seriesGames.reduce((sum, g) => sum + g.FinalScore, 0);
@@ -40691,10 +40902,10 @@ _editStatus:'', _editPriority:1, _newSnap:null, _newStatus:'tbd', _editCat:'note
 };
 var _DKM_STATUS_LABELS = {ok:'🟢 Working',partial:'🟡 Partial',broken:'🔴 Broken',tbd:'⚪ TBD'};
 </script>
-<script src="devkit.js?v=v30.279"></script>
-<script src="report.js?v=v30.279"></script>
+<script src="devkit.js?v=v30.286"></script>
+<script src="report.js?v=v30.286"></script>
 <!-- v30.157 NEW-11 step 4: ball catalog manifest check + IDB cache (same-origin, like devkit.js/report.js). Optional: if missing, the app behaves exactly as before. -->
-<script src="catalog.js?v=v30.279"></script>
+<script src="catalog.js?v=v30.286"></script>
 <script>
 /* v30.162 OFF-1: service worker (sw.js, same folder) so the app opens with
    no connection, and a request that the browser keep this app's storage.
