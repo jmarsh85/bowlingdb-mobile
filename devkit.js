@@ -1,5 +1,5 @@
 /* v30.224 OFF-2: sw.js checks this line against index.html's file list; bump it when devkit.js changes */
-var DK_VERSION = 'v30.256';
+var DK_VERSION = 'v30.283';   // v30.283: leave names shown with dashes
 
 
 
@@ -1689,7 +1689,7 @@ badges.push('<span style="color:var(--t3)">hdcp:</span>'+valSpan(rec.Handicap));
 head.push('<span style="color:var(--purple);font-weight:700">'+_escHtml(String(rec.CenterName||rec.Name||'?'))+'</span>');
 badges.push(valSpan(rec.City));
 } else if (tableName === 'leaves') {
-head.push('<span style="color:var(--purple);font-weight:700">'+_escHtml(String(rec.DisplayName||rec.LeaveID||'?'))+'</span>');
+head.push('<span style="color:var(--purple);font-weight:700">'+_escHtml(String(rec.DisplayName||rec.LeaveID||'?').replace(/,/g,'-'))+'</span>');
 badges.push('<span style="color:var(--t3)">ID:</span>'+valSpan(rec.LeaveID));
 badges.push(valSpan(rec.PinCount));
 } else if (tableName === 'patterns') {
@@ -1697,7 +1697,7 @@ head.push('<span style="color:var(--purple);font-weight:700">'+_escHtml(String(r
 badges.push('<span style="color:var(--t3)">length:</span>'+valSpan(rec.Length));
 } else if (tableName === 'spare_alignments') {
 var _saLeaf = (db.leaves||[]).find(function(l){return l.LeaveID===rec.leaveID;});
-head.push('<span style="color:var(--purple);font-weight:700">'+_escHtml(String((_saLeaf&&_saLeaf.DisplayName)||rec.leaveID||'?'))+'</span>');
+head.push('<span style="color:var(--purple);font-weight:700">'+_escHtml(String((_saLeaf&&_saLeaf.DisplayName)||rec.leaveID||'?').replace(/,/g,'-'))+'</span>');
 badges.push('<span style="color:var(--t3)">ID:</span>'+valSpan(rec.leaveID));
 badges.push('<span style="color:var(--t3)">sb:</span>'+valSpan(rec.sb));
 badges.push('<span style="color:var(--t3)">tb:</span>'+valSpan(rec.tb));
