@@ -3825,7 +3825,7 @@ margin-bottom:10px; display:flex; justify-content:space-between; align-items:cen
    Bump both lines (and CATALOG_JS_VERSION in catalog.js when it changes).
    v30.224 OFF-2: also bump the ?v= on the three <script src> tags at the end of
    the page, and the file list in <script id="bdb-files"> when a .js file changes. */
-const APP_VERSION = 'v30.288';
+const APP_VERSION = 'v30.290';
 const APP_BUILD_DATE = '2026-12-16';
 /* catalog.js this build expects; an older file on the server shows a warning */
 const EXPECTED_CATALOG_JS = 'v30.243';
@@ -8718,6 +8718,7 @@ quickSpare();
 }
 }
 function quickSecondary() {
+if (scLiveEditTap('qa-secondary')) return;
 const mode = getAttemptMode();
 const game = db.games.find(g=>g.GameID===G.gameID);
 const noTapOn = !!(game?.NoTap);
@@ -8780,6 +8781,7 @@ confirmAttempt();
 
 
 function qaSpareBtnAction() {
+if (scLiveEditTap('qa-spare')) return;
 if (getAttemptMode() === 'LEAVE') { quickSecondary(); return; }
 confirmAttempt();
 }
@@ -11789,6 +11791,35 @@ if (getPrefs().focusMode) renderFocusModePanel();
 
 
 function updateQuickButtons(mode) {
+_updateQuickButtons(mode);
+scLiveEditButton();
+}
+/* v30.290 EDIT-1 live entry: when the ball on screen is already recorded, Gutter/Miss would only
+   re-score it, so that button opens the frame editor instead (ball, boards, shot detail, pins). */
+function scViewIsThrown() {
+var fr = getFrame(G.frame); if (!fr) return false;
+var a = frameAttempts(fr.FrameID).find(function(x) { return x.Attempt === G.attempt; });
+return !!a && a.Pinfall != null;
+}
+function scLiveEditButton() {
+var btn = document.getElementById(getPrefs().focusMode ? 'qa-spare' : 'qa-secondary');
+['qa-spare', 'qa-secondary'].forEach(function(id) { var b = document.getElementById(id); if (b && b.dataset.edit) delete b.dataset.edit; });
+if (!btn || !scViewIsThrown()) return;
+btn.dataset.edit = '1';
+btn.style.display = '';
+btn.textContent = 'Edit frame ✎';
+btn.className = 'qa-btn qa-miss';
+btn.disabled = false;
+btn.style.opacity = '1';
+}
+function scLiveEditTap(btnId) {
+var b = document.getElementById(btnId);
+if (!b || !b.dataset.edit || !scViewIsThrown()) return false;
+try { haptic('light'); } catch (e) {}
+scEditFrame(G.gameID, G.frame);
+return true;
+}
+function _updateQuickButtons(mode) {
 const primaryBtn   = document.getElementById('qa-primary');
 const spareBtn     = document.getElementById('qa-spare');
 const secondaryBtn = document.getElementById('qa-secondary');
@@ -17572,9 +17603,9 @@ if (r.miss) h += '<div style="' + lbl + '">Boards missed</div>' + feSeg(i, 'mb',
 h += '</div>';
 });
 h += '<button class="btn btn-primary" onclick="feSave()">Save</button>';
-h += '<button class="btn btn-secondary" onclick="feOpenScoring()">Change pins in scoring</button>';
+h += '<button class="btn btn-secondary" onclick="fpOpen()">Edit pins</button>';
 h += '<button class="btn btn-secondary" onclick="_fe=null;closeModal()">Cancel</button>';
-h += '<div style="font-size:11px;color:var(--t3);line-height:1.5;margin-top:8px">Ball, boards and shot detail save here and leave the score alone. Pin changes open the game in scoring, where the total is recalculated.</div>';
+h += '<div style="font-size:11px;color:var(--t3);line-height:1.5;margin-top:8px">Ball, boards and shot detail save here and leave the score alone. Edit pins changes what fell; the game total is recalculated when you save the pins.</div>';
 var body = document.getElementById('modal-body');
 var keep = body ? body.scrollTop : 0;
 var open = document.getElementById('modal-bg').classList.contains('open') && body && body.querySelector('[data-fe]');
@@ -17658,6 +17689,251 @@ try { toggleMiniScorecard(isNaN(+sid) ? sid : +sid, gid, g ? g.GameNumber : 1); 
 }
 });
 try { if (getCurrentScreen() === 's-game-complete' && G.gameID === gid) renderGameComplete(); } catch (e) {}
+try { if (getCurrentScreen() === 's-scoring' && G.gameID === gid) scLiveReload(); } catch (e) { console.error('scLiveReload', e); }
+}
+/* v30.290: an edit made from live scoring. Drop the undo bar (its snapshot predates the edit),
+   refresh the last-ball memory from what is now stored, then reload the ball on screen; if it is no
+   longer recorded (pins edit removed it), go to the next ball still owed. */
+function scLiveReload() {
+try { cancelUndo(); } catch (e) {}
+var frs = gameFrames(), ids = frs.map(function(f) { return f.FrameID; });
+var thrown = db.attempts.filter(function(a) { return ids.indexOf(a.FrameID) >= 0 && a.Pinfall != null && a.BallID; }).sort(function(a, b) { return b.AttemptID - a.AttemptID; });
+var l1 = thrown.find(function(a) { return a.Attempt === 1; }), l2 = thrown.find(function(a) { return a.Attempt === 2; });
+if (l1) G.lastBallAtt1 = l1.BallID;
+if (l2 && !(G.altMode && (l2.BallID === G.altBall1 || l2.BallID === G.altBall2))) G.lastBallAtt2 = l2.BallID;
+var owed = scOwedPosition(frs);
+if (scViewIsThrown()) jumpToPosition(G.frame, G.attempt);
+else if (owed) jumpToPosition(owed.fn, owed.an);
+else jumpToPosition(G.frame, 1);
+renderScoringScreen();
+}
+/* v30.289 EDIT-1 pin editor: its own mode inside the frame sheet (James 12-17: "Change pins in scoring"
+   had no way to submit). One pin deck per ball the frame needs. Tap a pin to toggle standing /
+   knocked down. Ball 1 decides whether ball 2 (and in frame 10, ball 3) exists; a ball whose rack
+   changes must be set again before saving. Saving rewrites only that frame's balls, clears balls
+   the frame no longer has, then reruns the game's own scoring (frame flags, totals, final score). */
+var _fp = null;
+var FP_ALL = [1,2,3,4,5,6,7,8,9,10];
+function fpSetOf(arr) { var s = new Set(); arr.forEach(function(p) { s.add(p); }); return s; }
+function fpSame(a, b) { if (a.size !== b.size) return false; var ok = true; a.forEach(function(p) { if (!b.has(p)) ok = false; }); return ok; }
+function fpCleared(b) { return b.after.size === 0 || (_fp.noTap && b.before.size === 10 && b.after.size <= 1); }
+function fpOpen() {
+if (!_fe) return;
+var gid = _fe.gameID, fn = _fe.fn;
+var g = db.games.find(function(x) { return x.GameID === gid; }) || {};
+var fr = db.frames.find(function(f) { return f.GameID === gid && f.FrameNumber === fn; });
+if (!fr) return;
+var atts = db.attempts.filter(function(a) { return a.FrameID === fr.FrameID; }).sort(function(a, b) { return a.Attempt - b.Attempt; });
+var thrown = atts.filter(function(a) { return a.Pinfall != null; });
+var hasPins = thrown.length && thrown.every(function(a) { return FP_ALL.some(function(p) { return a['PinStart' + p] != null; }); });
+_fp = { gameID: gid, fn: fn, noTap: !!g.NoTap, frameID: fr.FrameID, numeric: !hasPins, balls: [], orig: {}, origFinal: g.FinalScore, partialMax: 0 };
+/* v30.290: the frame still being bowled only shows the balls already thrown; the rest are scored live */
+if (g.FinalScore == null) {
+var _oldG = G.gameID; G.gameID = gid;
+try { var _ow = scOwedPosition(db.frames.filter(function(f) { return f.GameID === gid; })); if (_ow && _ow.fn === fn) _fp.partialMax = _ow.an - 1; } finally { G.gameID = _oldG; }
+}
+thrown.forEach(function(a) {
+var before = new Set(), after = new Set();
+if (hasPins) FP_ALL.forEach(function(p) { if (a['PinStart' + p] === 1) { before.add(p); if (a['PinDelta' + p] !== 1) after.add(p); } });
+_fp.orig[a.Attempt] = { pinfall: a.Pinfall, before: before, after: after };
+});
+if (hasPins) {
+thrown.forEach(function(a) { var o = _fp.orig[a.Attempt]; _fp.balls.push({ attempt: a.Attempt, before: new Set(o.before), after: new Set(o.after), set: true }); });
+} else {
+_fp.balls.push({ attempt: 1, before: fpSetOf(FP_ALL), after: fpSetOf(FP_ALL), set: false });
+}
+fpRebuild();
+fpRender();
+}
+/* recompute which balls the frame needs from ball 1 forward; a ball whose rack changed is reset */
+function fpRebuild() {
+var old = _fp.balls, out = [], fn = _fp.fn;
+var put = function(n, before) {
+var prev = old.find(function(b) { return b.attempt === n; });
+if (prev && fpSame(prev.before, before)) { out.push(prev); return prev; }
+var nb = { attempt: n, before: before, after: new Set(before), set: false };
+out.push(nb); return nb;
+};
+var b1 = old.find(function(b) { return b.attempt === 1; });
+out.push(b1);
+if (fn <= 9) {
+if (!fpCleared(b1)) put(2, new Set(b1.after));
+} else {
+var x1 = fpCleared(b1);
+var b2 = put(2, x1 ? fpSetOf(FP_ALL) : new Set(b1.after));
+var c2 = fpCleared(b2);
+if (x1 || c2) put(3, (x1 && !c2) ? new Set(b2.after) : fpSetOf(FP_ALL));
+}
+if (_fp.partialMax) out = out.filter(function(b) { return b.attempt <= _fp.partialMax; });
+_fp.balls = out;
+}
+function fpTap(k, p) {
+var b = _fp.balls[k]; if (!b || !b.before.has(p)) return;
+if (b.after.has(p)) b.after.delete(p); else b.after.add(p);
+b.set = true; fpRebuild(); fpRender();
+}
+function fpAll(k, knockAll) {
+var b = _fp.balls[k]; if (!b) return;
+b.after = knockAll ? new Set() : new Set(b.before);
+b.set = true; fpRebuild(); fpRender();
+}
+function fpPinfall(b) { return b.before.size - b.after.size; }
+function fpMark(b, i) {
+var n = fpPinfall(b), fresh = b.before.size === 10;
+if (fresh && b.after.size === 0) return 'X';
+if (!fresh && b.after.size === 0 && n > 0) return '/';
+return n === 0 ? '-' : String(n);
+}
+/* standard-scoring preview of the whole game with this frame's balls swapped in */
+function fpPreview() {
+if (_fp.noTap) return null;
+var frs = db.frames.filter(function(f) { return f.GameID === _fp.gameID; }).sort(function(a, b) { return a.FrameNumber - b.FrameNumber; });
+var rolls = frs.map(function(f) {
+if (f.FrameNumber === _fp.fn) return _fp.balls.map(fpPinfall);
+return db.attempts.filter(function(a) { return a.FrameID === f.FrameID && a.Pinfall != null; }).sort(function(a, b) { return a.Attempt - b.Attempt; }).map(function(a) { return a.Pinfall; });
+});
+if (rolls.length !== 10) return null;
+var total = 0;
+for (var i = 0; i < 10; i++) {
+var r = rolls[i]; if (!r.length) return null;
+if (i === 9) { total += r.reduce(function(s, v) { return s + v; }, 0); break; }
+var next = []; for (var j = i + 1; j < 10 && next.length < 2; j++) { var rr = j < 9 && rolls[j][0] === 10 ? [10] : rolls[j]; rr.forEach(function(v) { if (next.length < 2) next.push(v); }); }
+if (r[0] === 10) { if (next.length < 2) return null; total += 10 + next[0] + next[1]; }
+else if (r.length > 1 && r[0] + r[1] === 10) { if (next.length < 1) return null; total += 10 + next[0]; }
+else total += r[0] + (r[1] || 0);
+}
+return total;
+}
+function fpDeck(k) {
+var b = _fp.balls[k], rows = [[7,8,9,10],[4,5,6],[2,3],[1]], sz = 40;
+var h = '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 4px">';
+rows.forEach(function(row) {
+h += '<div style="display:flex;gap:10px">';
+row.forEach(function(p) {
+var avail = b.before.has(p), up = b.after.has(p);
+var st = !avail ? 'border:1px dashed var(--bg3);color:var(--t3);opacity:.35'
+: up ? 'border:2px solid var(--teal);background:rgba(0,217,217,0.18);color:var(--t1)'
+: 'border:2px solid var(--bg3);background:transparent;color:var(--t3)';
+h += '<div ' + (avail ? 'onclick="fpTap(' + k + ',' + p + ')"' : '') + ' style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;cursor:' + (avail ? 'pointer' : 'default') + ';' + st + '">' + p + '</div>';
+});
+h += '</div>';
+});
+return h + '</div>';
+}
+function fpRender() {
+if (!_fp) return;
+var lbl = 'font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)';
+var h = '<div data-fe="1"><div class="modal-title">Edit pins \u00b7 frame ' + _fp.fn + '</div>';
+h += '<div style="font-size:12px;color:var(--t2);margin:-4px 0 10px;line-height:1.5">Lit pins are <b style="color:var(--teal)">standing</b> after the ball. Tap a pin to switch it.</div>';
+if (_fp.numeric) h += '<div style="font-size:12px;color:var(--gold);margin-bottom:10px;line-height:1.5">This frame was scored by count only, so its pins were never recorded. Set each ball to save pin data.</div>';
+_fp.balls.forEach(function(b, k) {
+var fresh = b.before.size === 10;
+h += '<div style="border:1px solid ' + (b.set ? 'var(--bg3)' : 'var(--gold)') + ';border-radius:12px;padding:10px 12px;margin-bottom:10px">';
+h += '<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800;font-size:14px">Ball ' + b.attempt + (fresh ? '' : ' \u00b7 spare shot') + '</div>' +
+'<div style="font-size:15px;font-weight:800;color:' + (b.set ? 'var(--teal)' : 'var(--gold)') + '">' + (b.set ? fpMark(b, k) : 'Set this ball') + '</div></div>';
+h += fpDeck(k);
+h += '<div style="display:flex;gap:6px;justify-content:center;margin-top:4px">' +
+'<div onclick="fpAll(' + k + ',true)" style="padding:6px 14px;border-radius:8px;border:1px solid var(--bg3);font-size:12px;font-weight:700;color:var(--t2);cursor:pointer">' + (fresh ? 'Strike' : 'Spare') + '</div>' +
+'<div onclick="fpAll(' + k + ',false)" style="padding:6px 14px;border-radius:8px;border:1px solid var(--bg3);font-size:12px;font-weight:700;color:var(--t2);cursor:pointer">' + (fresh ? 'Gutter' : 'Miss') + '</div></div>';
+h += '<div style="' + lbl + ';text-align:center;margin-top:6px">' + fpPinfall(b) + (fpPinfall(b) === 1 ? ' pin' : ' pins') + ' down' + (b.after.size && b.after.size < 10 ? ' \u00b7 left ' + Array.from(b.after).sort(function(x, y) { return x - y; }).join('-') : '') + '</div>';
+h += '</div>';
+});
+var pv = fpPreview(), was = _fp.origFinal;
+if (pv != null && was != null) h += '<div style="text-align:center;font-size:13px;color:var(--t2);margin:2px 0 10px">Game score <b>' + was + '</b>' + (pv !== was ? ' \u2192 <b style="color:var(--gold)">' + pv + '</b>' : ' (no change)') + '</div>';
+h += '<button class="btn btn-primary" onclick="fpSave()">Save pins</button>';
+h += '<button class="btn btn-secondary" onclick="fpBack()">Back</button></div>';
+var body = document.getElementById('modal-body'), keep = body ? body.scrollTop : 0;
+swapModal(h);
+_modalBackdropDismissDisabled = true;
+if (body) body.scrollTop = keep;
+}
+function fpBack() { _fp = null; feRender(); }
+function fpDefaultBall(fresh) {
+var frs = db.frames.filter(function(f) { return f.GameID === _fp.gameID; });
+var ids = frs.map(function(f) { return f.FrameID; });
+var atts = db.attempts.filter(function(a) { return ids.indexOf(a.FrameID) >= 0 && a.Pinfall != null && a.BallID; }).sort(function(a, b) { return b.AttemptID - a.AttemptID; });
+var pick = atts.find(function(a) { var f = frs.find(function(x) { return x.FrameID === a.FrameID; }); return feIsFresh(_fp.gameID, f, a) === fresh; });
+if (pick) return pick.BallID;
+var pr = getPrefs();
+if (!fresh && pr.defaultSpareBallID) return pr.defaultSpareBallID;
+var a1 = db.attempts.find(function(a) { return a.FrameID === _fp.frameID && a.Attempt === 1; });
+return (a1 && a1.BallID) || pr.defaultBallID || null;
+}
+function fpClearAtt(a) {
+a.Pinfall = null; a.BallID = null; a.BSK_Progressive = null; a.LeaveID = null; a.NumericEntry = false;
+FP_ALL.forEach(function(p) { a['Pin' + p] = null; a['PinStart' + p] = null; a['PinDelta' + p] = null; });
+a.StartingBoard = null; a.TargetBoard = null; a.StartingBoardSource = null; a.TargetBoardSource = null;
+a.ShotSpeed = null; a.ShotRevs = null; a.MissDirection = null; a.MissBoards = null;
+a.PocketEntry = null; a.PocketEntrySource = null; a.BallRoll = null; a.BallRollSource = null; a.ShotDetailLogged = false;
+}
+function fpSave() {
+if (!_fp) return;
+var unset = _fp.balls.find(function(b) { return !b.set; });
+if (unset) { toast('Set ball ' + unset.attempt + ' first'); return; }
+var atts = db.attempts.filter(function(a) { return a.FrameID === _fp.frameID; });
+var keep = {}, changed = 0;
+_fp.balls.forEach(function(b) {
+var a = atts.find(function(x) { return x.Attempt === b.attempt; });
+if (!a) return;
+keep[b.attempt] = true;
+var o = _fp.orig[b.attempt];
+if (o && !_fp.numeric && fpSame(o.before, b.before) && fpSame(o.after, b.after)) return;
+var fresh = b.before.size === 10, strike = fresh && b.after.size === 0, wasBlank = a.Pinfall == null;
+var bsk = '';
+FP_ALL.forEach(function(p) {
+var inB = b.before.has(p), up = b.after.has(p);
+a['PinStart' + p] = inB ? 1 : 0;
+a['PinDelta' + p] = (inB && !up) ? 1 : 0;
+a['Pin' + p] = (inB && !up);
+bsk += !inB ? 'B' : strike ? 'K' : up ? 'S' : fresh ? 'B' : 'K';
+});
+a.Pinfall = fpPinfall(b);
+a.BSK_Progressive = bsk;
+a.NumericEntry = false;
+if (b.attempt === 1) {
+var map = {}; FP_ALL.forEach(function(p) { map[p] = b.after.has(p); });
+a.LeaveID = (a.Pinfall < 10 && db.leaves && db.leaves.length) ? detectLeaveID(map) : null;
+if (a.PocketEntrySource === 'auto') { a.PocketEntry = null; a.PocketEntrySource = null; }
+if (a.BallRollSource === 'auto') { a.BallRoll = null; a.BallRollSource = null; }
+if (_fp.fn <= 9 && a.Pinfall < 10) { try { autoWritePocketEntry(a, new Set(b.after)); } catch (e) {} }
+}
+if (wasBlank) {
+a.BallID = fpDefaultBall(fresh);
+a.StartingBoard = null; a.TargetBoard = null; a.StartingBoardSource = null; a.TargetBoardSource = null;
+}
+changed++;
+});
+atts.forEach(function(a) { if (!keep[a.Attempt] && a.Pinfall != null) { fpClearAtt(a); changed++; } });
+if (!changed) { toast('No pin changes'); fpBack(); return; }
+var gid = _fp.gameID, fn = _fp.fn, was = _fp.origFinal;
+var oldG = G.gameID;
+G.gameID = gid;
+try {
+var fr = db.frames.find(function(f) { return f.FrameID === _fp.frameID; });
+updateFrameFlags(fr);
+calculateScores();
+var game = db.games.find(function(x) { return x.GameID === gid; });
+if (game && was != null) {
+if (frame10StillComplete()) {
+var frs = gameFrames(), last = frs.find(function(f) { return f.FrameNumber === 10; });
+var fs;
+if (game.NoTap) { calculateNoTapScores(frs); fs = (last && (last.NoTapRunningTotal != null ? last.NoTapRunningTotal : last.RunningTotal)) || 0; }
+else fs = (last && last.RunningTotal) || 0;
+game.FinalScore = fs; game.GameTotal = fs;
+} else { game.FinalScore = null; }
+}
+} finally { G.gameID = oldG; }
+saveAll();
+var nowFinal = (db.games.find(function(x) { return x.GameID === gid; }) || {}).FinalScore;
+_fp = null;
+var carry = _fe ? _fe.rows : [];
+scEditFrame(gid, fn);
+if (_fe) {
+carry.forEach(function(c) { var r = _fe.rows.find(function(x) { return x.id === c.id; }); if (r) { ['ball','sb','tb','speed','revs','entry','roll','miss','mb','prop','sbTouched','tbTouched','sdTouched'].forEach(function(k) { if (c[k + ''] !== undefined && (k !== 'ball' || c.ball !== c.orig.ball)) r[k] = c[k]; }); } });
+feRender();
+}
+feRefresh(gid);
+toast('Pins saved' + (was != null && nowFinal != null && nowFinal !== was ? ' \u00b7 game ' + was + ' \u2192 ' + nowFinal : ''));
 }
 /* v30.281 RD-3 Leave Detail visuals (mock t1.1): rolling make % area over a +/-5 career band
    with a bead strip of the latest tries; one bar per streak; bullet bars for recent vs career. */
