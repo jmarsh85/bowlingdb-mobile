@@ -1,6 +1,6 @@
 {
  "Counts": {
-  "approved": 8093
+  "approved": 8096
  },
  "Eligibility": {
   "3g-galaxy-black": {
@@ -1196,6 +1196,10 @@
    "SlowOil78D": false
   },
   "900-global-rev-matrix-ii": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
+  "900-global-rev-matrix-iii": {
    "NoSlowOil": false,
    "SlowOil78D": false
   },
@@ -23795,6 +23799,10 @@
    "NoSlowOil": false,
    "SlowOil78D": false
   },
+  "roto-grip-gremlin-stp-shadow-teal-platinum": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
   "roto-grip-gremlin-tour-x": {
    "NoSlowOil": false,
    "SlowOil78D": false
@@ -25820,6 +25828,10 @@
    "SlowOil78D": false
   },
   "storm-code-blue-sp": {
+   "NoSlowOil": false,
+   "SlowOil78D": false
+  },
+  "storm-code-burst": {
    "NoSlowOil": false,
    "SlowOil78D": false
   },
@@ -32376,5 +32388,5 @@
    "SlowOil78D": false
   }
  },
- "ListVersion": "2026-12-15"
+ "ListVersion": "2026-12-21"
 }

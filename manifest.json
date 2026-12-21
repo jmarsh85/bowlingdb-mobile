@@ -1,794 +1,794 @@
 {
- "build": "dbd12e138db76f05",
+ "build": "00945d65b8e2090c",
  "files": {
   "detail/3g.json": {
    "bytes": 3601,
-   "hash": "ea98599f57da4b86",
+   "hash": "8b956f23cd73c125",
    "path": "detail/3g.json"
   },
   "detail/900global.json": {
-   "bytes": 342243,
-   "hash": "51b42ee38d350143",
+   "bytes": 343148,
+   "hash": "2c1d240d5d8daa73",
    "path": "detail/900global.json"
   },
   "detail/abowl.json": {
    "bytes": 853,
-   "hash": "dc58d9f4587eca5d",
+   "hash": "6ceb3ed7b79b2cdf",
    "path": "detail/abowl.json"
   },
   "detail/abs.json": {
    "bytes": 282450,
-   "hash": "c0e9104216eb5af1",
+   "hash": "4ed98a0133390a31",
    "path": "detail/abs.json"
   },
   "detail/acebowlingchampion.json": {
    "bytes": 3711,
-   "hash": "55000336e4bc0ac8",
+   "hash": "1230c31e9f2708c4",
    "path": "detail/acebowlingchampion.json"
   },
   "detail/aloha.json": {
    "bytes": 20902,
-   "hash": "da580fa3c661306a",
+   "hash": "1ba5fb5e9fd3b17a",
    "path": "detail/aloha.json"
   },
   "detail/amf.json": {
    "bytes": 176134,
-   "hash": "f9f82964fb82e02c",
+   "hash": "3d98a46e612f20f4",
    "path": "detail/amf.json"
   },
   "detail/amko.json": {
    "bytes": 5299,
-   "hash": "6a94190861cf37e5",
+   "hash": "a7f2ee87c5918561",
    "path": "detail/amko.json"
   },
   "detail/ampac.json": {
    "bytes": 2649,
-   "hash": "27ed74eb57b6ef94",
+   "hash": "3f747ada1bd041a6",
    "path": "detail/ampac.json"
   },
   "detail/angocorp.json": {
    "bytes": 888,
-   "hash": "ecc0b611e6a6942f",
+   "hash": "495021ab52e22367",
    "path": "detail/angocorp.json"
   },
   "detail/angrybirds.json": {
    "bytes": 2787,
-   "hash": "268351573d1415c0",
+   "hash": "fce0ba038f11d770",
    "path": "detail/angrybirds.json"
   },
   "detail/arkinternational.json": {
    "bytes": 5623,
-   "hash": "703cc8647ca8cf0e",
+   "hash": "c7c3519bfb1a068a",
    "path": "detail/arkinternational.json"
   },
   "detail/asb.json": {
    "bytes": 855,
-   "hash": "9daee16cfd5ceec8",
+   "hash": "b76d963da8ecf691",
    "path": "detail/asb.json"
   },
   "detail/asics.json": {
    "bytes": 70274,
-   "hash": "f953fca184fa2e0f",
+   "hash": "f92d923513e86277",
    "path": "detail/asics.json"
   },
   "detail/asu.json": {
    "bytes": 12013,
-   "hash": "1dbd70e6abbffbd7",
+   "hash": "ad17f315c988a362",
    "path": "detail/asu.json"
   },
   "detail/atkbowling.json": {
    "bytes": 2686,
-   "hash": "3603a7a35a7ff315",
+   "hash": "5d8851b2fd4b95eb",
    "path": "detail/atkbowling.json"
   },
   "detail/azo.json": {
    "bytes": 53933,
-   "hash": "75413e78cd91d7dc",
+   "hash": "09527d5a2288b6a9",
    "path": "detail/azo.json"
   },
   "detail/bak.json": {
    "bytes": 853,
-   "hash": "9bc2f6a1826f3dcb",
+   "hash": "562a12a276cf52f9",
    "path": "detail/bak.json"
   },
   "detail/ballfactory.json": {
    "bytes": 2766,
-   "hash": "f387d914057fc1ed",
+   "hash": "5eb184a7c46ad14e",
    "path": "detail/ballfactory.json"
   },
   "detail/ballistik.json": {
    "bytes": 891,
-   "hash": "edb920dd6174a975",
+   "hash": "ceabf883b4fe6343",
    "path": "detail/ballistik.json"
   },
   "detail/ballmakernet.json": {
    "bytes": 926,
-   "hash": "cb6e0d12ff6b00f3",
+   "hash": "a5d29d4b9f6c2a40",
    "path": "detail/ballmakernet.json"
   },
   "detail/bangerbowling.json": {
    "bytes": 5477,
-   "hash": "e30e26b77116958a",
+   "hash": "adbfb11dcdcff18b",
    "path": "detail/bangerbowling.json"
   },
   "detail/bigbowling.json": {
    "bytes": 8903,
-   "hash": "bd90c8d3c3060255",
+   "hash": "35d805e3d1333332",
    "path": "detail/bigbowling.json"
   },
   "detail/blend10.json": {
    "bytes": 3431,
-   "hash": "638a605247c992bc",
+   "hash": "0330b96cc046b9ad",
    "path": "detail/blend10.json"
   },
   "detail/bowlamerica.json": {
    "bytes": 2671,
-   "hash": "a92c93a1afaf8b57",
+   "hash": "c963d3e6e964b8ec",
    "path": "detail/bowlamerica.json"
   },
   "detail/bowlero.json": {
    "bytes": 2940,
-   "hash": "ebc9089ba63f9de3",
+   "hash": "ad2976ae55ab40e3",
    "path": "detail/bowlero.json"
   },
   "detail/bowlersedge.json": {
    "bytes": 1839,
-   "hash": "4d1dc4da2c4af0a3",
+   "hash": "fc1c69e348b59dfe",
    "path": "detail/bowlersedge.json"
   },
   "detail/bowlersparadisecom.json": {
    "bytes": 3627,
-   "hash": "8338b5d7712ad411",
+   "hash": "e34dd59f419f3250",
    "path": "detail/bowlersparadisecom.json"
   },
   "detail/bowlhk.json": {
    "bytes": 1771,
-   "hash": "23b82d95c9b60652",
+   "hash": "23254c54d7f637db",
    "path": "detail/bowlhk.json"
   },
   "detail/bowlingmania.json": {
    "bytes": 2854,
-   "hash": "a40e21c95d4613b7",
+   "hash": "7d85a41d6ffae61e",
    "path": "detail/bowlingmania.json"
   },
   "detail/bowlstar.json": {
    "bytes": 1776,
-   "hash": "3658af418c186d32",
+   "hash": "38629d6d78538e79",
    "path": "detail/bowlstar.json"
   },
   "detail/bowltech.json": {
    "bytes": 877,
-   "hash": "c4a12a9da0b8ead6",
+   "hash": "5e49e571c3812c25",
    "path": "detail/bowltech.json"
   },
   "detail/brunswick.json": {
    "bytes": 748725,
-   "hash": "e90e1224a9c74687",
+   "hash": "a203f37d5717f5d0",
    "path": "detail/brunswick.json"
   },
   "detail/bulldogbowlingproducts.json": {
    "bytes": 3811,
-   "hash": "be7d3664304afccb",
+   "hash": "2ca644a6f6290f5c",
    "path": "detail/bulldogbowlingproducts.json"
   },
   "detail/bulldozer.json": {
    "bytes": 895,
-   "hash": "79308b4c2446c2a3",
+   "hash": "aa2e99d6e69a97f7",
    "path": "detail/bulldozer.json"
   },
   "detail/caffeinesports.json": {
    "bytes": 5599,
-   "hash": "060c028190cba3b8",
+   "hash": "58752951276ee119",
    "path": "detail/caffeinesports.json"
   },
   "detail/calbowling.json": {
    "bytes": 2673,
-   "hash": "ac26d722457acb95",
+   "hash": "9f8b941a630b64db",
    "path": "detail/calbowling.json"
   },
   "detail/carmensalvino.json": {
    "bytes": 2765,
-   "hash": "ed9da6e378ca1cc7",
+   "hash": "12f51fa967f9c87a",
    "path": "detail/carmensalvino.json"
   },
   "detail/champions.json": {
    "bytes": 19783,
-   "hash": "362209dfa4b59f00",
+   "hash": "df266a765219a767",
    "path": "detail/champions.json"
   },
   "detail/circleathletics.json": {
    "bytes": 24861,
-   "hash": "a0b91f8c2d8f2484",
+   "hash": "467f8ffbea1dcc8e",
    "path": "detail/circleathletics.json"
   },
   "detail/coactorent.json": {
    "bytes": 874,
-   "hash": "cd373aa035e7de12",
+   "hash": "dd4ed58cab134f03",
    "path": "detail/coactorent.json"
   },
   "detail/columbia300.json": {
    "bytes": 575007,
-   "hash": "a5e3b4c3ec2d5205",
+   "hash": "7fe4e04fc5b77b87",
    "path": "detail/columbia300.json"
   },
   "detail/cometandco.json": {
    "bytes": 889,
-   "hash": "b6d56a98b9873984",
+   "hash": "5d108f713c129ba3",
    "path": "detail/cometandco.json"
   },
   "detail/completeleisurebowling.json": {
    "bytes": 2871,
-   "hash": "61e405bc3a4e80c8",
+   "hash": "7b012c3f4193c03b",
    "path": "detail/completeleisurebowling.json"
   },
   "detail/dc.json": {
    "bytes": 4316,
-   "hash": "54cc42b397e6c79f",
+   "hash": "7a08f41978a5138a",
    "path": "detail/dc.json"
   },
   "detail/denversporting.json": {
    "bytes": 12575,
-   "hash": "e026738d132b3e5a",
+   "hash": "44ce14f61fbca8ff",
    "path": "detail/denversporting.json"
   },
   "detail/dexter.json": {
    "bytes": 1784,
-   "hash": "cb07834e90f11331",
+   "hash": "5d69bf538a9bb16a",
    "path": "detail/dexter.json"
   },
   "detail/dqa.json": {
    "bytes": 1709,
-   "hash": "0bc5d175b353ddd3",
+   "hash": "0443ec99b7c60ca6",
    "path": "detail/dqa.json"
   },
   "detail/dv8.json": {
    "bytes": 150590,
-   "hash": "40dc87d5db8a1797",
+   "hash": "a7847335cccac403",
    "path": "detail/dv8.json"
   },
   "detail/dynothane.json": {
    "bytes": 97859,
-   "hash": "0d2e871212352a3b",
+   "hash": "0ed4eb8d7bd235c3",
    "path": "detail/dynothane.json"
   },
   "detail/ebonite.json": {
    "bytes": 808373,
-   "hash": "6d7eb6d916953a3d",
+   "hash": "c8b37c6d9da29572",
    "path": "detail/ebonite.json"
   },
   "detail/elitebowlersparadise.json": {
    "bytes": 69784,
-   "hash": "2909b5a2b959bda9",
+   "hash": "2871db091a5fcf05",
    "path": "detail/elitebowlersparadise.json"
   },
   "detail/eos.json": {
    "bytes": 878,
-   "hash": "27d2dc53e0a2797e",
+   "hash": "60c72d17eec26613",
    "path": "detail/eos.json"
   },
   "detail/epicbowling.json": {
    "bytes": 10694,
-   "hash": "6d614ce3b18d1684",
+   "hash": "8b4ad428b6056950",
    "path": "detail/epicbowling.json"
   },
   "detail/eurostrike.json": {
    "bytes": 887,
-   "hash": "c1374874cacac74c",
+   "hash": "f6da6b92ab97b2c7",
    "path": "detail/eurostrike.json"
   },
   "detail/exyd1.json": {
    "bytes": 857,
-   "hash": "d61befc137662595",
+   "hash": "dbc22104a8bac4f0",
    "path": "detail/exyd1.json"
   },
   "detail/faball.json": {
    "bytes": 63529,
-   "hash": "42c2141b96355235",
+   "hash": "dc931944bedd4f5e",
    "path": "detail/faball.json"
   },
   "detail/genesisbowlingcoltd.json": {
    "bytes": 22818,
-   "hash": "272a6f8240f5df2b",
+   "hash": "0a5cb13b7ca64513",
    "path": "detail/genesisbowlingcoltd.json"
   },
   "detail/hammer.json": {
    "bytes": 642110,
-   "hash": "6b0fd87774a2803a",
+   "hash": "0917f03e87790eae",
    "path": "detail/hammer.json"
   },
   "detail/hardball.json": {
    "bytes": 2691,
-   "hash": "dda3f15633947cf8",
+   "hash": "5f2e995aa38be492",
    "path": "detail/hardball.json"
   },
   "detail/head.json": {
    "bytes": 857,
-   "hash": "b9cec73c3289efa5",
+   "hash": "285c980847fb48df",
    "path": "detail/head.json"
   },
   "detail/hellbent.json": {
    "bytes": 12473,
-   "hash": "6be1498e3dd4d761",
+   "hash": "40a73f8d15b4aba1",
    "path": "detail/hellbent.json"
   },
   "detail/hero.json": {
    "bytes": 13237,
-   "hash": "e087bd5eb0360fae",
+   "hash": "a60c7baee0eadb6b",
    "path": "detail/hero.json"
   },
   "detail/hexa.json": {
    "bytes": 1805,
-   "hash": "6a5bace7fe31189c",
+   "hash": "0cbedec6a9b6dc04",
    "path": "detail/hexa.json"
   },
   "detail/hihbowling.json": {
    "bytes": 2646,
-   "hash": "b91fa7d8e837d70f",
+   "hash": "b1e1be8d410b5731",
    "path": "detail/hihbowling.json"
   },
   "detail/hjmalone.json": {
    "bytes": 28533,
-   "hash": "99ef1452a56f5a86",
+   "hash": "ede4cc3700c6e87d",
    "path": "detail/hjmalone.json"
   },
   "detail/hughesplastics.json": {
    "bytes": 3625,
-   "hash": "038f20326f9a0a35",
+   "hash": "cbd29527897b62df",
    "path": "detail/hughesplastics.json"
   },
   "detail/insitebowlingproducts.json": {
    "bytes": 4717,
-   "hash": "8491c18edad22285",
+   "hash": "7364c0b1462310f7",
    "path": "detail/insitebowlingproducts.json"
   },
   "detail/internationalbowlingsupply.json": {
    "bytes": 965,
-   "hash": "e9afee18afbbfe20",
+   "hash": "72a4310a68b760d8",
    "path": "detail/internationalbowlingsupply.json"
   },
   "detail/iwei.json": {
    "bytes": 3555,
-   "hash": "770a67e4fe3264a4",
+   "hash": "f6c07bf00bdfe824",
    "path": "detail/iwei.json"
   },
   "detail/jab.json": {
    "bytes": 1725,
-   "hash": "81da27e71a42ca85",
+   "hash": "44d7bcbf8bd6f97e",
    "path": "detail/jab.json"
   },
   "detail/jandkinternational.json": {
    "bytes": 907,
-   "hash": "814d3b83c37881f3",
+   "hash": "a44f6e8375c64846",
    "path": "detail/jandkinternational.json"
   },
   "detail/jetbowling.json": {
    "bytes": 12480,
-   "hash": "78800092d9749228",
+   "hash": "559a98ff04fc2711",
    "path": "detail/jetbowling.json"
   },
   "detail/jewel.json": {
    "bytes": 5447,
-   "hash": "c0f37cf2f8281302",
+   "hash": "56fa3ff69f9f32ee",
    "path": "detail/jewel.json"
   },
   "detail/keff.json": {
    "bytes": 2590,
-   "hash": "976928c67f0c2d8d",
+   "hash": "38679d365977c765",
    "path": "detail/keff.json"
   },
   "detail/kinetic.json": {
    "bytes": 871,
-   "hash": "967868190e87263b",
+   "hash": "8ce7e4c532c2c342",
    "path": "detail/kinetic.json"
   },
   "detail/koronaworld.json": {
    "bytes": 910,
-   "hash": "d8e242a02ebd5b52",
+   "hash": "85352680d56443d3",
    "path": "detail/koronaworld.json"
   },
   "detail/krsf.json": {
    "bytes": 3602,
-   "hash": "a6d610108892ff72",
+   "hash": "2974a699ac456da6",
    "path": "detail/krsf.json"
   },
   "detail/lane1.json": {
    "bytes": 90707,
-   "hash": "1c5c6e09770be5be",
+   "hash": "aeafad035addf95c",
    "path": "detail/lane1.json"
   },
   "detail/laneconcepts.json": {
    "bytes": 877,
-   "hash": "16dd01d8a531bee8",
+   "hash": "32ed1763bf7bf1de",
    "path": "detail/laneconcepts.json"
   },
   "detail/lanemasters.json": {
    "bytes": 97400,
-   "hash": "671903247a47a3f4",
+   "hash": "7ba840b112aae2a5",
    "path": "detail/lanemasters.json"
   },
   "detail/legends.json": {
    "bytes": 36957,
-   "hash": "febf1dc114cf1bd4",
+   "hash": "df209f9dd2e3cf60",
    "path": "detail/legends.json"
   },
   "detail/legendstar.json": {
    "bytes": 26386,
-   "hash": "fce9ac9b89ef5a4f",
+   "hash": "4ae41f7353d83998",
    "path": "detail/legendstar.json"
   },
   "detail/leyon.json": {
    "bytes": 850,
-   "hash": "e2170f9eb3e049ee",
+   "hash": "2e0eda975e0707e4",
    "path": "detail/leyon.json"
   },
   "detail/linds.json": {
    "bytes": 9878,
-   "hash": "b6ac029617a3a5ff",
+   "hash": "8d4c9333ea96cb72",
    "path": "detail/linds.json"
   },
   "detail/lloydpricebrands.json": {
    "bytes": 1949,
-   "hash": "57348f86ef90f87f",
+   "hash": "3ed871a6bedc3fa5",
    "path": "detail/lloydpricebrands.json"
   },
   "detail/lordfield.json": {
    "bytes": 81892,
-   "hash": "fca67f345d92c300",
+   "hash": "891c385100397ed9",
    "path": "detail/lordfield.json"
   },
   "detail/magicbowlingservice.json": {
    "bytes": 8496,
-   "hash": "e6953b02e60ab058",
+   "hash": "78f485890afae89f",
    "path": "detail/magicbowlingservice.json"
   },
   "detail/mandtassociates.json": {
    "bytes": 917,
-   "hash": "d0a87d8f9e4af8d8",
+   "hash": "8885103f8263778b",
    "path": "detail/mandtassociates.json"
   },
   "detail/matsudaco.json": {
    "bytes": 916,
-   "hash": "6ab246e0988e8655",
+   "hash": "85168b2375212223",
    "path": "detail/matsudaco.json"
   },
   "detail/maximumbowlingservice.json": {
    "bytes": 4779,
-   "hash": "86e45b011173606e",
+   "hash": "63379a39ab967bd9",
    "path": "detail/maximumbowlingservice.json"
   },
   "detail/millennium.json": {
    "bytes": 1765,
-   "hash": "e8314583ceb7f6f9",
+   "hash": "e8720b8d642d0e15",
    "path": "detail/millennium.json"
   },
   "detail/milo.json": {
    "bytes": 894,
-   "hash": "9e8b8c26abf203e6",
+   "hash": "591423aaff0cc004",
    "path": "detail/milo.json"
   },
   "detail/modern.json": {
    "bytes": 882,
-   "hash": "426ed4307413f0b8",
+   "hash": "f3060812a132edfa",
    "path": "detail/modern.json"
   },
   "detail/monsterbowling.json": {
    "bytes": 3663,
-   "hash": "45c8ec98b303447e",
+   "hash": "df0c2d1c0fd81035",
    "path": "detail/monsterbowling.json"
   },
   "detail/morich.json": {
    "bytes": 78040,
-   "hash": "46ccae37d9ba7980",
+   "hash": "1e2302035cced69a",
    "path": "detail/morich.json"
   },
   "detail/motiv.json": {
    "bytes": 287640,
-   "hash": "bfe0d6eae1450e56",
+   "hash": "506dceb0d2111dfb",
    "path": "detail/motiv.json"
   },
   "detail/naturalenemies.json": {
    "bytes": 7259,
-   "hash": "c8c2ed1b79a8c124",
+   "hash": "18cdc7551e7be3e8",
    "path": "detail/naturalenemies.json"
   },
   "detail/neotechnologies.json": {
    "bytes": 913,
-   "hash": "b1f6ebe6d2ac1574",
+   "hash": "f5cf6d9b41da4193",
    "path": "detail/neotechnologies.json"
   },
   "detail/nipponebonite.json": {
    "bytes": 17553,
-   "hash": "aa7c26d2e73b649d",
+   "hash": "d0fc499941782c3d",
    "path": "detail/nipponebonite.json"
   },
   "detail/nlbowlingstar.json": {
    "bytes": 922,
-   "hash": "125aad218b53e5ea",
+   "hash": "acf652ec0d99901a",
    "path": "detail/nlbowlingstar.json"
   },
   "detail/nuline.json": {
    "bytes": 11427,
-   "hash": "d47c6b737dbfb374",
+   "hash": "2fcde1cd3f22efe0",
    "path": "detail/nuline.json"
   },
   "detail/ownhero.json": {
    "bytes": 1773,
-   "hash": "aeee0526541fabee",
+   "hash": "63bb49e9d5fff088",
    "path": "detail/ownhero.json"
   },
   "detail/pba.json": {
    "bytes": 3478,
-   "hash": "d7cef5995e7e0f40",
+   "hash": "721a7cf16b34a4f1",
    "path": "detail/pba.json"
   },
   "detail/pbs.json": {
    "bytes": 25550,
-   "hash": "946b1bc7eb9131c6",
+   "hash": "1c75ff4408f41caf",
    "path": "detail/pbs.json"
   },
   "detail/phiten.json": {
    "bytes": 2706,
-   "hash": "3b25c9706eeac73e",
+   "hash": "7df3e023c8fe199e",
    "path": "detail/phiten.json"
   },
   "detail/pinbreaker.json": {
    "bytes": 14816,
-   "hash": "03b3562450ed798a",
+   "hash": "0d6f73a98f8a72be",
    "path": "detail/pinbreaker.json"
   },
   "detail/pinmarketing.json": {
    "bytes": 1805,
-   "hash": "07e6265fc17b9b3f",
+   "hash": "0bf09595f78385ed",
    "path": "detail/pinmarketing.json"
   },
   "detail/powerplay.json": {
    "bytes": 8222,
-   "hash": "ba53541007ff4a89",
+   "hash": "521ad5fac3bda0ec",
    "path": "detail/powerplay.json"
   },
   "detail/probowl.json": {
    "bytes": 22130,
-   "hash": "a3c487a977481419",
+   "hash": "9c76f1662f572a3e",
    "path": "detail/probowl.json"
   },
   "detail/probowls.json": {
    "bytes": 885,
-   "hash": "3d57b45dddb82e80",
+   "hash": "34f1e61e4cc58698",
    "path": "detail/probowls.json"
   },
   "detail/profishop.json": {
    "bytes": 33799,
-   "hash": "3141a2b368bd8f92",
+   "hash": "452cdb522b08e0cd",
    "path": "detail/profishop.json"
   },
   "detail/pyramidbowling.json": {
    "bytes": 66233,
-   "hash": "6a4d46976aeb69ce",
+   "hash": "27bd2709af741b08",
    "path": "detail/pyramidbowling.json"
   },
   "detail/qmr.json": {
    "bytes": 7775,
-   "hash": "72355b5b3a420561",
+   "hash": "911fa98aaee4310b",
    "path": "detail/qmr.json"
   },
   "detail/quantum.json": {
    "bytes": 8995,
-   "hash": "3c0ec206120cd794",
+   "hash": "0c3942ea83997421",
    "path": "detail/quantum.json"
   },
   "detail/radical.json": {
    "bytes": 189280,
-   "hash": "8d20fb4aa0b41173",
+   "hash": "b3d280fb8e65488b",
    "path": "detail/radical.json"
   },
   "detail/rev.json": {
    "bytes": 2559,
-   "hash": "9dd79b0cc02fde8b",
+   "hash": "a10933eaaed47773",
    "path": "detail/rev.json"
   },
   "detail/revolution.json": {
    "bytes": 96119,
-   "hash": "5668b2649cd7c527",
+   "hash": "eecdbd4c669a6767",
    "path": "detail/revolution.json"
   },
   "detail/robbys.json": {
    "bytes": 9563,
-   "hash": "e508a909c6d01a09",
+   "hash": "c395da2c1e9b181d",
    "path": "detail/robbys.json"
   },
   "detail/rotogrip.json": {
-   "bytes": 428321,
-   "hash": "46eaa1c8ddfdcdcf",
+   "bytes": 429292,
+   "hash": "dadb1bb827948ebc",
    "path": "detail/rotogrip.json"
   },
   "detail/round1.json": {
    "bytes": 15593,
-   "hash": "ce0bef00a111ca9f",
+   "hash": "3b48a5237591714e",
    "path": "detail/round1.json"
   },
   "detail/sagamihara.json": {
    "bytes": 918,
-   "hash": "f307666c255dc86c",
+   "hash": "468645d9a64404fd",
    "path": "detail/sagamihara.json"
   },
   "detail/seismic.json": {
    "bytes": 32034,
-   "hash": "6f444ae80fa872ec",
+   "hash": "b758c44b4683cecb",
    "path": "detail/seismic.json"
   },
   "detail/skillbowling.json": {
    "bytes": 904,
-   "hash": "2eb0bc8ef5cb56e7",
+   "hash": "8955e4005af6322a",
    "path": "detail/skillbowling.json"
   },
   "detail/sm.json": {
    "bytes": 889,
-   "hash": "18a96fc8f411b781",
+   "hash": "c81a9d76e7c23789",
    "path": "detail/sm.json"
   },
   "detail/snb.json": {
    "bytes": 1705,
-   "hash": "a7acbb42a7d8ed9c",
+   "hash": "44ec0860a2547565",
    "path": "detail/snb.json"
   },
   "detail/spark.json": {
    "bytes": 855,
-   "hash": "56e15741c4c27c9a",
+   "hash": "259d10b6fcedce5b",
    "path": "detail/spark.json"
   },
   "detail/sportstec.json": {
    "bytes": 6179,
-   "hash": "b3208a77c04d99d2",
+   "hash": "368aec1089423daf",
    "path": "detail/sportstec.json"
   },
   "detail/squarebowlingproducts.json": {
    "bytes": 3751,
-   "hash": "f6a6462e8098d979",
+   "hash": "fe170a71bc7dbca3",
    "path": "detail/squarebowlingproducts.json"
   },
   "detail/storm.json": {
-   "bytes": 904457,
-   "hash": "708e3ad0b63d5968",
+   "bytes": 905330,
+   "hash": "347ad2ee3303d836",
    "path": "detail/storm.json"
   },
   "detail/stormhighscoreproducts.json": {
    "bytes": 3835,
-   "hash": "6d2575eeae6b8c31",
+   "hash": "93dec7bfc24b8a89",
    "path": "detail/stormhighscoreproducts.json"
   },
   "detail/strikeforce.json": {
    "bytes": 4710,
-   "hash": "9175bb0a266bcbec",
+   "hash": "9fdf520eea979cb5",
    "path": "detail/strikeforce.json"
   },
   "detail/strikemaker.json": {
    "bytes": 895,
-   "hash": "253b7caab89ff90c",
+   "hash": "069c0ae83059ec6b",
    "path": "detail/strikemaker.json"
   },
   "detail/sunbridgecoltd.json": {
    "bytes": 17979,
-   "hash": "bd275b7d31638644",
+   "hash": "bcdd3fbdbf8dc841",
    "path": "detail/sunbridgecoltd.json"
   },
   "detail/sunrich.json": {
    "bytes": 881,
-   "hash": "056641a0d76fd6e8",
+   "hash": "930219bcbc4634f5",
    "path": "detail/sunrich.json"
   },
   "detail/superbowl.json": {
    "bytes": 879,
-   "hash": "c4316634f9601e74",
+   "hash": "34f33a5574646fac",
    "path": "detail/superbowl.json"
   },
   "detail/swag.json": {
    "bytes": 112211,
-   "hash": "b2647a56a5d17315",
+   "hash": "8eb79dd5d8da844e",
    "path": "detail/swag.json"
   },
   "detail/sweetrade.json": {
    "bytes": 896,
-   "hash": "7b5abe0e33857dba",
+   "hash": "7b91ae78b058b89f",
    "path": "detail/sweetrade.json"
   },
   "detail/synsheenstar.json": {
    "bytes": 1824,
-   "hash": "a686b5fbdb81b0ed",
+   "hash": "36355256378cbd76",
    "path": "detail/synsheenstar.json"
   },
   "detail/tayoto.json": {
    "bytes": 1715,
-   "hash": "5fa06cebbc31b512",
+   "hash": "7ea84be21a230440",
    "path": "detail/tayoto.json"
   },
   "detail/trackinc.json": {
    "bytes": 387139,
-   "hash": "b54a2d11c4e84019",
+   "hash": "ca4b25686591a713",
    "path": "detail/trackinc.json"
   },
   "detail/ubb.json": {
    "bytes": 901,
-   "hash": "e2c38cc94a85a914",
+   "hash": "a735017529917ac4",
    "path": "detail/ubb.json"
   },
   "detail/ultimatusinternational.json": {
    "bytes": 963,
-   "hash": "3ac1aa7a24bc28d4",
+   "hash": "7be59d5c4d84a69d",
    "path": "detail/ultimatusinternational.json"
   },
   "detail/undergroundbowlingassociation.json": {
    "bytes": 977,
-   "hash": "e0ab6d61252859c0",
+   "hash": "f24d319a8188cf35",
    "path": "detail/undergroundbowlingassociation.json"
   },
   "detail/usact.json": {
    "bytes": 72972,
-   "hash": "f124f830ecc4215a",
+   "hash": "83adb5ee0dd3a3b1",
    "path": "detail/usact.json"
   },
   "detail/vettex.json": {
    "bytes": 867,
-   "hash": "f632dafa9dac3b71",
+   "hash": "ab6ffbed3ace8705",
    "path": "detail/vettex.json"
   },
   "detail/via.json": {
    "bytes": 19105,
-   "hash": "e745673242026b2a",
+   "hash": "508c7cbd3ee9b642",
    "path": "detail/via.json"
   },
   "detail/viatrading.json": {
    "bytes": 881,
-   "hash": "9f656d7eec7730be",
+   "hash": "b6d727f571f458a5",
    "path": "detail/viatrading.json"
   },
   "detail/visionary.json": {
    "bytes": 60512,
-   "hash": "3b6ed71c1385d445",
+   "hash": "958ff340e8a45ff0",
    "path": "detail/visionary.json"
   },
   "detail/vps300.json": {
    "bytes": 853,
-   "hash": "f30bdc352c40f758",
+   "hash": "78b5fb037e81221a",
    "path": "detail/vps300.json"
   },
   "detail/winsomeindustrial.json": {
    "bytes": 953,
-   "hash": "811f544b60fe031d",
+   "hash": "43eb7c1b521ce706",
    "path": "detail/winsomeindustrial.json"
   },
   "detail/xatk.json": {
    "bytes": 1748,
-   "hash": "8478c4af4bc810a1",
+   "hash": "df023092521a62d8",
    "path": "detail/xatk.json"
   },
   "detail/xcaliburbowling.json": {
    "bytes": 905,
-   "hash": "4bd0444cd518bc1a",
+   "hash": "5e05ba449bca5359",
    "path": "detail/xcaliburbowling.json"
   },
   "detail/xtremebowling.json": {
    "bytes": 1809,
-   "hash": "e5dc05dc6779d03f",
+   "hash": "c70ee0afa7c870fa",
    "path": "detail/xtremebowling.json"
   },
   "detail/yellowjacket.json": {
    "bytes": 1771,
-   "hash": "8565686a07b89001",
+   "hash": "817836543a74cc3e",
    "path": "detail/yellowjacket.json"
   },
   "detail/yuean.json": {
    "bytes": 5300,
-   "hash": "33a183d64988006f",
+   "hash": "bd1f65e145680f4a",
    "path": "detail/yuean.json"
   },
   "index.json": {
-   "bytes": 1542152,
-   "hash": "bd911418f96cf247",
+   "bytes": 1542751,
+   "hash": "27720866f14a118a",
    "path": "index.json"
   },
   "usbc.json": {
-   "bytes": 668790,
-   "hash": "7bc003abf813f5b2",
+   "bytes": 669050,
+   "hash": "63ab863d6893a05f",
    "path": "usbc.json"
   },
   "vocab.json": {
@@ -797,6 +797,6 @@
    "path": "vocab.json"
   }
  },
- "generated": "2026-12-15",
- "listVersion": "2026-12-15"
+ "generated": "2026-12-21",
+ "listVersion": "2026-12-21"
 }
