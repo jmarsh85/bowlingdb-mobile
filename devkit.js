@@ -1,5 +1,5 @@
 /* v30.224 OFF-2: sw.js checks this line against index.html's file list; bump it when devkit.js changes */
-var DK_VERSION = 'v30.283';   // v30.283: leave names shown with dashes
+var DK_VERSION = 'v30.291';   // v30.291: boards-on-empty-ball-rows cleanup (v30.283: leave names with dashes)
 
 
 
@@ -546,6 +546,7 @@ host.insertAdjacentHTML('beforeend',`<!-- ── DEVKIT OVERLAY ─────�
           <button class="dk-tool-btn" onclick="dkFrame10Scan()" title="Read-only: games whose frame-10 running total does not match the saved score">🔎 Frame-10 total check — read only</button>
           <button class="dk-tool-btn write" onclick="dkLeaveCheck()" title="First-ball leaves whose saved leave and pin string disagree (review first)">🧩 Leave check — saved leave vs pins</button>
           <button class="dk-tool-btn write" onclick="dkBackfillF10Flags(true)" title="Check Strike/Spare flags on every frame against the pins (review first)">🎳 Frame Flags — check all frames against the pins</button>
+          <button class="dk-tool-btn write" onclick="dkPhantomBoards()" title="Boards / ball / shot detail saved on ball rows that were never thrown (review first, undo kept)">\ud83e\uddf9 Empty ball rows \u2014 clear stray boards</button>
           <button class="dk-tool-btn write" onclick="dkReviewStaleGames()" title="Review and purge empty game shells that count as zeros">🧹 Stale Games — review &amp; purge empty shells</button>
           <button class="dk-tool-btn" onclick="dkAlignAudit()">Alignment Audit</button>
 
@@ -839,6 +840,89 @@ function dkScheduleCheck(showAll) {
    pins. Read-only. For each, the second ball is used as a witness: the pins it faced must be the pins
    left by the first ball, so whichever side matches it is very likely right. */
 function _dkLeaveSet(arr) { return arr.slice().sort(function(a,b){ return a-b; }).join('-') || '\u2014'; }
+/* v30.291 EDIT-1 cleanup: ball rows that were never thrown and never will be (ball 2 of a strike frame,
+   frame-10 ball 3 not owed, any empty row of a finished game) but still carry boards or shot detail.
+   Most came from the old reopen bug (BUG-RO, fixed v30.287), which landed on ball 2 of the first strike
+   frame and let the board wheels save there. They count as board observations in the staleness index.
+   Review, then clear; an undo copy is kept in localStorage (bowlingdb_dkphantom_undo). */
+var DK_PH_FIELDS = ['BallID','StartingBoard','TargetBoard','StartingBoardSource','TargetBoardSource','ShotSpeed','ShotRevs','PocketEntry','PocketEntrySource','BallRoll','BallRollSource','MissDirection','MissBoards','ShotDetailLogged'];
+function _dkPhHasData(a) {
+return a.BallID != null || a.StartingBoard != null || a.TargetBoard != null || a.ShotSpeed || a.ShotRevs || a.PocketEntry || a.BallRoll || a.MissDirection || a.MissBoards != null || a.ShotDetailLogged === true;
+}
+function dkPhantomScan() {
+var fById = {}; db.frames.forEach(function(f){ fById[f.FrameID] = f; });
+var gById = {}; db.games.forEach(function(g){ gById[g.GameID] = g; });
+var byFrame = {}; db.attempts.forEach(function(a){ (byFrame[a.FrameID] = byFrame[a.FrameID] || []).push(a); });
+var bakerSkip = {};
+db.series.forEach(function(sr){
+var lg = sr.LeagueID != null ? db.leagues.find(function(l){ return l.LeagueID === sr.LeagueID; }) : null;
+var tn = sr.TournamentID != null ? (db.tournaments || []).find(function(t){ return t.TournamentID === sr.TournamentID; }) : null;
+if ((lg && lg.BakerFormat) || (tn && tn.BakerFormat)) bakerSkip[sr.SeriesID] = 1;
+});
+var items = [];
+db.attempts.forEach(function(a){
+if (a.Pinfall != null || !_dkPhHasData(a)) return;
+var f = fById[a.FrameID]; if (!f) return;
+var g = gById[f.GameID] || {};
+if (g.IsTeammate || bakerSkip[g.SeriesID]) return;   /* Baker / teammate rows are shared by design */
+var atts = byFrame[a.FrameID] || [];
+var p = function(n){ var x = atts.filter(function(z){ return z.Attempt === n; })[0]; return x && x.Pinfall != null ? x.Pinfall : null; };
+var X = function(v){ return v === 10 || (!!g.NoTap && v === 9); };
+var why = null;
+if (g.FinalScore != null) why = 'finished game';
+else if (f.FrameNumber <= 9 && a.Attempt === 2 && X(p(1))) why = 'strike frame';
+else if (f.FrameNumber === 10 && a.Attempt === 3 && p(1) != null && p(2) != null && !X(p(1)) && p(1) + p(2) < 10) why = 'F10 ball 3 not owed';
+if (!why) return;
+items.push({ a: a, f: f, g: g, why: why, src: a.StartingBoardSource || (a.StartingBoard != null ? 'no source' : 'ball only') });
+});
+return items;
+}
+function dkPhantomBoards() {
+var items = dkPhantomScan();
+var by = {}, src = {};
+items.forEach(function(it){ by[it.why] = (by[it.why] || 0) + 1; src[it.src] = (src[it.src] || 0) + 1; });
+var undo = []; try { undo = JSON.parse(localStorage.getItem('bowlingdb_dkphantom_undo') || '[]') || []; } catch (e) {}
+var sample = items.slice(-12).reverse().map(function(it){
+var sr = db.series.find(function(s){ return s.SeriesID === it.g.SeriesID; }) || {};
+var d = sr.DateBowled || '';
+return '<div style="font-size:12px;padding:5px 0;border-top:1px solid var(--border1);font-family:monospace">'+ (d ? d.slice(5,7)+'/'+d.slice(8,10)+'/'+d.slice(2,4) : '?') + ' G'+ (it.g.GameNumber || '?') + ' F'+ it.f.FrameNumber + '.'+ it.a.Attempt +
+' \u00b7 '+ (it.a.StartingBoard != null ? it.a.StartingBoard : '-') + '/'+ (it.a.TargetBoard != null ? it.a.TargetBoard : '-') + ' '+ it.src + (it.a.BallID != null ? ' \u00b7 ball' : '') + ' \u00b7 '+ it.why + '</div>';
+}).join('');
+openModal('<div class="modal-title">Boards on empty ball rows</div>'+
+'<div style="font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:10px">Ball rows that were never thrown and never will be (ball 2 of a strike, an unneeded 10th-frame ball 3, empty rows of finished games) but still hold boards, a ball or shot detail. Most came from the reopen bug fixed in v30.287. They change no score, but they count as board readings. Clearing empties only those fields on those rows.</div>'+
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">'+
+'<div class="card" style="text-align:center;padding:10px"><div style="font-size:11px;color:var(--t3)">ROWS</div><div style="font-size:22px;font-weight:800;color:var(--teal)">'+ items.length + '</div></div>'+
+'<div class="card" style="text-align:center;padding:10px;font-size:11px;color:var(--t2);line-height:1.5">'+ (Object.keys(src).map(function(k){ return src[k] + ' \u00b7 '+ k; }).join('<br>') || '\u2014') + '</div></div>'+
+(items.length ? '<div style="font-size:12px;color:var(--t2);margin-bottom:6px">'+ Object.keys(by).map(function(k){ return by[k] + ' \u00b7 '+ k; }).join(' \u00b7 ') + '</div><div style="font-size:11px;color:var(--t3)">Latest '+ Math.min(12, items.length) + ':</div>'+ sample : '<div class="card" style="font-size:13px">Nothing to clear.</div>')+
+(items.length ? '<button class="btn btn-primary" style="margin-top:12px;width:100%" onclick="dkPhantomApply()">Clear '+ items.length + ' row'+ (items.length === 1 ? '' : 's') + '</button>' : '')+
+(undo.length ? '<button class="btn btn-secondary" style="margin-top:8px;width:100%" onclick="dkPhantomUndo()">Undo last clear ('+ undo[undo.length - 1].rows.length + ' rows, '+ String(undo[undo.length - 1].at).slice(0, 10) + ')</button>' : '')+
+'<button class="btn btn-secondary" style="margin-top:8px;width:100%" onclick="closeModal()">Close</button>');
+}
+async function dkPhantomApply() {
+var items = dkPhantomScan(); if (!items.length) return;
+var rows = items.map(function(it){
+var o = { AttemptID: it.a.AttemptID };
+DK_PH_FIELDS.forEach(function(k){ o[k] = it.a[k] === undefined ? null : it.a[k]; });
+DK_PH_FIELDS.forEach(function(k){ it.a[k] = k === 'ShotDetailLogged' ? false : null; });
+return o;
+});
+try { var prev = JSON.parse(localStorage.getItem('bowlingdb_dkphantom_undo') || '[]') || []; prev.push({ at: new Date().toISOString(), rows: rows }); localStorage.setItem('bowlingdb_dkphantom_undo', JSON.stringify(prev.slice(-3))); } catch (e) { toast('Could not keep an undo copy; nothing changed'); DK_PH_FIELDS.forEach(function(){}); rows.forEach(function(o){ var a = db.attempts.find(function(x){ return x.AttemptID === o.AttemptID; }); if (a) DK_PH_FIELDS.forEach(function(k){ a[k] = o[k]; }); }); return; }
+try { if (typeof alignStaleBust === 'function') alignStaleBust(); } catch (e) {}
+await saveAll();
+toast('Cleared '+ rows.length + ' empty ball row'+ (rows.length === 1 ? '' : 's'));
+dkPhantomBoards();
+}
+async function dkPhantomUndo() {
+var list = []; try { list = JSON.parse(localStorage.getItem('bowlingdb_dkphantom_undo') || '[]') || []; } catch (e) {}
+var last = list.pop(); if (!last) return;
+var n = 0;
+last.rows.forEach(function(o){ var a = db.attempts.find(function(x){ return x.AttemptID === o.AttemptID; }); if (!a || a.Pinfall != null) return; DK_PH_FIELDS.forEach(function(k){ a[k] = o[k]; }); n++; });
+try { localStorage.setItem('bowlingdb_dkphantom_undo', JSON.stringify(list)); } catch (e) {}
+try { if (typeof alignStaleBust === 'function') alignStaleBust(); } catch (e) {}
+await saveAll();
+toast('Restored '+ n + ' row'+ (n === 1 ? '' : 's'));
+dkPhantomBoards();
+}
 function dkLeaveCheck() {
 var leafPins = {};
 (db.leaves || []).forEach(function(l){ var p = []; for (var i = 1; i <= 10; i++) if (l['Pin'+ i]) p.push(i); leafPins[l.LeaveID] = p; });
