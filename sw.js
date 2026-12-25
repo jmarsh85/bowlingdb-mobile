@@ -22,7 +22,7 @@
    Images: CACHE FIRST, any origin, capped at IMG_MAX (unchanged).
    Everything else (Anthropic API, catalog JSON on raw.githubusercontent,
    GitHub API) passes straight through untouched. */
-var SW_VERSION = 'v30.230';
+var SW_VERSION = 'v30.291';
 var SET_PREFIX = 'bdb-set-';
 var MISC_CACHE = 'bdb-misc-v1';      // manifest + icons
 var LEGACY_SHELL = 'bdb-shell-v1';   // v30.162-223 copy: used only until a complete set exists
@@ -105,8 +105,14 @@ function buildSet(info, indexText, indexHeaders) {
       /* v30.230: check every file and collect ALL that are missing or old, so the page can name them */
       return Promise.all(Object.keys(info.files).map(function (f) {
         var url = fileUrl(f, info.v), want = info.files[f];
-        return fetch(freshRequest(url)).then(function (res) {
-          if (!res || !res.ok) return { file: f, problem: 'missing', status: res && res.status };
+        /* v30.291: a failed download is retried once after a short wait; only a 404 means the file is
+           not on the server. Any other error (GitHub Pages still publishing, 429, 5xx) is 'temp'. */
+        var get = function () { return fetch(freshRequest(url)); };
+        return get().then(function (res) {
+          if (res && res.ok) return res;
+          return new Promise(function (ok) { setTimeout(ok, 1500); }).then(get).catch(function () { return res; });
+        }).then(function (res) {
+          if (!res || !res.ok) return { file: f, problem: (res && res.status === 404) ? 'missing' : 'temp', status: res ? res.status : 0 };
           if (!want) return c.put(url, res).then(function () { return null; });
           return res.clone().text().then(function (t) {
             if (!new RegExp("_VERSION\\s*=\\s*'" + reEsc(want) + "'").test(t)) {
@@ -132,9 +138,21 @@ function buildSet(info, indexText, indexHeaders) {
 function withBanner(res, inc, runningV) {
   return res.text().then(function (html) {
     var esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var lines = inc.files.filter(function (x) { return x.problem !== 'offline'; }).map(function (x) {
-      return x.problem === 'missing' ? esc(x.file) + ' is not on the server' : esc(x.file) + ' on the server is ' + esc(x.found || 'an older copy') + ', needs ' + esc(x.want);
+    var real = inc.files.filter(function (x) { return x.problem === 'missing' || x.problem === 'old'; });
+    var temp = inc.files.filter(function (x) { return x.problem === 'temp'; });
+    var lines = real.map(function (x) {
+      return x.problem === 'missing' ? esc(x.file) + ' is not on the server (404)' : esc(x.file) + ' on the server is ' + esc(x.found || 'an older copy') + ', needs ' + esc(x.want);
     });
+    /* v30.291: only a temporary error: nothing to upload, say so and ask for a reopen */
+    if (!lines.length) {
+      var tl = temp.map(function (x) { return esc(x.file) + (x.status ? ' (error ' + x.status + ')' : ''); }).join(', ');
+      var tb = '<div id="bdb-update-blocked" onclick="this.remove()" style="position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483000;' +
+        'background:#10262a;color:#8fe6dc;border:1px solid #2a6b66;border-radius:12px;padding:10px 12px;font:13px/1.45 -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)">' +
+        '<b>Update ' + esc(inc.v) + ' is still downloading.</b> You are on ' + esc(runningV) + ' for now: the server didn\u2019t answer for ' + tl + '. Nothing to upload; close and reopen the app in a minute. <span style="opacity:.7">(tap to hide)</span></div>';
+      html = html.indexOf('</body>') >= 0 ? html.replace('</body>', tb + '</body>') : html + tb;
+      return new Response(html, { headers: htmlHeaders(res) });
+    }
+    if (temp.length) lines.push('the server didn\u2019t answer for ' + temp.map(function (x) { return esc(x.file) + (x.status ? ' (error ' + x.status + ')' : ''); }).join(', ') + ' (try again later)');
     var banner = '<div id="bdb-update-blocked" onclick="this.remove()" style="position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147483000;' +
       'background:#2b2200;color:#ffd76a;border:1px solid #8a6d00;border-radius:12px;padding:10px 12px;font:13px/1.45 -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)">' +
       '<b>Update ' + esc(inc.v) + ' is waiting.</b> You are on ' + esc(runningV) + ' because ' + lines.join('; ') + '. Upload ' + (lines.length === 1 ? 'that file' : 'those files') + ', then reopen the app. <span style="opacity:.7">(tap to hide)</span></div>';
