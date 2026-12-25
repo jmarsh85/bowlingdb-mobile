@@ -286,7 +286,7 @@
      (its *_VERSION line). sw.js reads this block: it keeps the app's
      files as one matching set and never opens a mix of old and new files. Every file
      is fetched as name.js?v=APP_VERSION. Update a version here when that file changes. -->
-<script type="application/json" id="bdb-files">{"devkit.js":"v30.283","viz.js":"v30.285","report.js":"v30.156","catalog.js":"v30.243","workbench.js":"v30.223","pinpal.js":"v30.199","awards.js":"v30.268","share.js":"v30.248","connect.js":"v30.269","challenge.js":"v30.263","chplay.js":"v30.247","practice.js":"v30.277","patterns.js":"v30.272"}</script>
+<script type="application/json" id="bdb-files">{"devkit.js":"v30.291","viz.js":"v30.285","report.js":"v30.156","catalog.js":"v30.243","workbench.js":"v30.223","pinpal.js":"v30.199","awards.js":"v30.268","share.js":"v30.248","connect.js":"v30.269","challenge.js":"v30.263","chplay.js":"v30.247","practice.js":"v30.277","patterns.js":"v30.272"}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0E0F11">
@@ -1171,6 +1171,14 @@ background:rgba(255,215,0,0.12);
 color:var(--gold);
 box-shadow:0 0 18px rgba(255,215,0,0.25), inset 0 2px 6px rgba(0,0,0,0.2);
 }
+.pin-btn.L.NT {
+border-color:var(--purple);
+background:rgba(157,78,221,0.22);
+color:#fff;
+box-shadow:0 0 20px rgba(157,78,221,0.55), inset 0 2px 6px rgba(0,0,0,0.2);
+}
+.att-nav-modepill.NTX { color:#fff !important; background:rgba(157,78,221,0.35) !important; border-color:var(--purple) !important; }
+.fm-mini-att.X.nt, .fm-mini-att.nt { color:var(--purple); font-weight:900; -webkit-text-stroke:0.5px var(--teal); }
 .pin-btn.B {
 border-color:var(--border1);
 background:var(--bg0);
@@ -3825,8 +3833,8 @@ margin-bottom:10px; display:flex; justify-content:space-between; align-items:cen
    Bump both lines (and CATALOG_JS_VERSION in catalog.js when it changes).
    v30.224 OFF-2: also bump the ?v= on the three <script src> tags at the end of
    the page, and the file list in <script id="bdb-files"> when a .js file changes. */
-const APP_VERSION = 'v30.290';
-const APP_BUILD_DATE = '2026-12-16';
+const APP_VERSION = 'v30.292';
+const APP_BUILD_DATE = '2026-12-24';
 /* catalog.js this build expects; an older file on the server shows a warning */
 const EXPECTED_CATALOG_JS = 'v30.243';
 function applyAppVersion() {
@@ -7060,6 +7068,100 @@ window._homeHighSeriesID = highSeriesID;
 
 
 let G_showArchived = false; 
+/* v30.291 LG-NEXT: which league is up, from each active league's bowling day (James 12-22).
+   Tonight = a league whose DayOfBowling is today (before 3 AM still counts as last night, for late
+   finishes). Its schedule (schedLeague) adds the week number, a "No league" mark James set, a holiday
+   hint, and leaves out leagues whose season is over or hasn't started. A series already bowled tonight
+   shows its state (in progress / done) instead of Start. Also gives the sort order for the list. */
+function lgNightDate() {
+var d = azToday();
+var hr = (new Date().getUTCHours() + 17) % 24;   /* Arizona hour (UTC-7, no DST) */
+if (hr < 3) { var p = d.split('-'); d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] - 1)).toISOString().slice(0, 10); }
+return d;
+}
+function lgUpNext() {
+var today = lgNightDate();
+var p = today.split('-'), dow = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay();
+var out = [];
+(db.leagues || []).forEach(function(l) {
+if (l._virtual || l.Archived || l.Active === false || l.IsTeamBowl) return;
+var wd = SCHED_DAYS.indexOf(l.DayOfBowling);
+if (wd < 0) return;
+var days = (wd - dow + 7) % 7;
+var date = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + days)).toISOString().slice(0, 10);
+var info = { l: l, days: days, date: date, week: null, of: null, mark: null, ended: false, notYet: false, holiday: null, series: null, state: null };
+var sch = null;
+try { sch = schedLeague(l.LeagueID, today); } catch (e) {}
+if (sch && sch.weeks && sch.weeks.length) {
+var ws = sch.weeks, last = ws[ws.length - 1];
+var _end = /^\d{4}-\d{2}-\d{2}/.test(l.EndDate || '') && l.EndDate > last.date ? l.EndDate : last.date;
+if (!sch.open && date > _end) info.ended = true;
+if (date < sch.first) info.notYet = true;
+var w = ws.find(function(x) { return x.date === date; });
+if (w) { info.week = w.week; info.of = sch.open ? null : ws.length; info.mark = w.mark || null; }
+} else if (/^\d{4}-\d{2}-\d{2}/.test(l.EndDate || '') && date > l.EndDate) info.ended = true;
+if (!sch || !sch.weeks || !sch.weeks.length || sch.open) {
+/* open-ended or unscheduled: a league with series but none in the last 45 days is treated as finished */
+var _last = (db.series || []).filter(function(x) { return x.LeagueID === l.LeagueID && x.DateBowled; }).map(function(x) { return x.DateBowled; }).sort().pop();
+if (_last && _schedD(today) - _schedD(_last) > 45) info.ended = true;
+}
+if (info.ended) return;
+try { info.holiday = schedHoliday(date); } catch (e) {}
+if (days === 0) {
+var s = (db.series || []).filter(function(x) { return x.LeagueID === l.LeagueID && x.DateBowled === today; }).sort(function(a, b) { return b.SeriesID - a.SeriesID; })[0];
+if (s) {
+var gs = db.games.filter(function(g) { return g.SeriesID === s.SeriesID && !g.IsTeammate; });
+var done = gs.filter(function(g) { return g.FinalScore != null; });
+info.series = s;
+info.state = (gs.length && done.length >= (l.GamesPerSeries || 3)) ? 'done' : 'live';
+info.total = done.reduce(function(t, g) { return t + g.FinalScore; }, 0);
+info.gamesDone = done.length;
+}
+}
+out.push(info);
+});
+out.sort(function(a, b) { return a.days - b.days || (a.notYet - b.notYet); });
+return out;
+}
+function lgStartTonight(id) {
+selectLeague(id);
+setTimeout(function() { G.leagueID = id; openNewSeriesModal(); }, 250);
+}
+function lgUpNextHTML(list) {
+if (!list.length) return '';
+var fmtDay = function(x) { return x.days === 0 ? 'Tonight' : x.days === 1 ? 'Tomorrow' : x.l.DayOfBowling; };
+var tonight = list.filter(function(x) { return x.days === 0 && !x.notYet; });
+var h = '';
+var sub = function(x) {
+var bits = [];
+if (x.week) bits.push('Week ' + x.week + (x.of ? ' of ' + x.of : ''));
+var c = db.centers.find(function(c) { return c.CenterID === x.l.CenterID; });
+if (c) bits.push(c.CenterName);
+return bits.join(' \u00b7 ');
+};
+tonight.forEach(function(x) {
+var id = x.l.LeagueID, act, note = '';
+if (x.state === 'live') act = '<div class="sc-act-btn" style="color:var(--teal);border-color:rgba(0,217,217,0.4)" onclick="event.stopPropagation();selectLeague(' + id + ')">Continue \u203a</div>';
+else if (x.state === 'done') act = '<div style="font-size:13px;font-weight:800;color:var(--t2)">\u2713 ' + x.total + '</div>';
+else act = '<div class="sc-act-btn" style="color:var(--teal);border-color:rgba(0,217,217,0.4)" onclick="event.stopPropagation();lgStartTonight(' + id + ')">Start series \u203a</div>';
+if (x.state === 'live') note = x.gamesDone + ' of ' + (x.l.GamesPerSeries || 3) + ' games done';
+else if (x.state === 'done') note = 'Bowled tonight';
+else if (x.mark) note = 'Marked: ' + (SCHED_MARKS[x.mark] || x.mark);
+else if (x.holiday) note = x.holiday + ' \u2013 check the league is on';
+h += '<div class="series-card sc-active" style="margin-bottom:10px;cursor:pointer" onclick="selectLeague(' + id + ')">' +
+'<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0">' +
+'<div style="font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--teal);text-transform:uppercase">\u25cf Tonight</div>' +
+'<div style="font-size:16px;font-weight:800;margin-top:2px;line-height:1.25">' + feEsc(x.l.LeagueName) + '</div>' +
+'<div class="lg-meta">' + feEsc(sub(x)) + '</div>' +
+(note ? '<div style="font-size:12px;color:' + (x.mark || (x.holiday && !x.state) ? 'var(--gold)' : 'var(--t3)') + ';margin-top:3px">' + feEsc(note) + '</div>' : '') +
+'</div>' + act + '</div></div>';
+});
+if (!tonight.length) {
+var nx = list.find(function(x) { return x.days > 0 && !x.notYet; }) || list[0];
+h += '<div style="font-size:12px;color:var(--t3);margin:0 0 10px 2px">No league tonight \u00b7 next up: <b style="color:var(--t2)">' + feEsc(nx.l.LeagueName) + '</b> \u00b7 ' + nx.l.DayOfBowling + (nx.days === 1 ? ' (tomorrow)' : '') + (nx.notYet ? ' \u00b7 season starts ' + nx.date : '') + '</div>';
+}
+return h;
+}
 function renderLeagues() {
 const el = document.getElementById('leagues-list');
 /* v30.156 LG-1: s-leagues is not a SCORING_SCREEN, so games may not be in
@@ -7085,7 +7187,13 @@ html += `<div class="empty-state"><div class="empty-icon">🏆</div>
 el.innerHTML = html;
 return;
 }
+/* v30.291 LG-NEXT: tonight's league on top as an action card; the list follows the bowling week */
+let _upNext = [];
+try { _upNext = lgUpNext(); html += lgUpNextHTML(_upNext); } catch (e) { console.warn('lgUpNext', e); }
+const _upRank = {}; _upNext.forEach((x, i) => { _upRank[x.l.LeagueID] = i; });
 const sorted = [...visible].sort((a, b) => {
+const ra = _upRank[a.LeagueID], rb = _upRank[b.LeagueID];
+if (ra != null || rb != null) { if (ra == null) return 1; if (rb == null) return -1; if (ra !== rb) return ra - rb; }
 
 const latestA = db.series.filter(s=>s.LeagueID===a.LeagueID)
 .map(s=>s.DateBowled||'').sort().reverse()[0] || '';
@@ -9958,10 +10066,35 @@ function _calcProjected(isMax) {
 calculateScores();
 var frames = gameFrames().sort(function(a,b){ return a.FrameNumber - b.FrameNumber; });
 if (!frames.length) return null;
+/* v30.292 NT-1: NoTap games. A 9 on a full rack is a strike worth 10, so the totals come from
+   calculateNoTapScores and every pin count read below goes through _pv (9 on a full rack -> 10). */
+var _g = db.games.find(function(g){ return g.GameID === G.gameID; });
+var _nt = !!(_g && _g.NoTap);
+if (_nt) { try { calculateNoTapScores(frames); } catch (e) {} }
+var _rt = function(f) { return _nt ? f.NoTapRunningTotal : f.RunningTotal; };
+var _attOf = function(f, n) { return frameAttempts(f.FrameID).find(function(a){ return a.Attempt === n; }); };
+var _fresh = function(f, n) {
+if (n === 1) return true;
+if (f.FrameNumber <= 9) return false;
+var a1 = _attOf(f, 1), a2 = _attOf(f, 2);
+var p1 = a1 ? a1.Pinfall : null, p2 = a2 ? a2.Pinfall : null;
+var x1 = p1 === 10 || (_nt && p1 === 9);
+if (n === 2) return x1;
+if (x1) return p2 === 10 || (_nt && p2 === 9);
+return p1 != null && p2 != null && p1 + p2 >= 10;
+};
+var _pv = function(f, a) { var p = a.Pinfall; return (_nt && p === 9 && _fresh(f, a.Attempt)) ? 10 : p; };
+var _isX = function(f) { if (f.Strike) return true; if (!_nt) return false; var a1 = _attOf(f, 1); return !!a1 && a1.Pinfall === 9; };
+var _isSp = function(f) {
+if (!_nt) return f.Spare;
+if (_isX(f)) return false;
+var a1 = _attOf(f, 1), a2 = _attOf(f, 2);
+return !!(a1 && a2 && a1.Pinfall != null && a2.Pinfall != null && a1.Pinfall + a2.Pinfall >= 10);
+};
 
 var baseline = 0;
 for (var i = 0; i < frames.length; i++) {
-var rt = frames[i].RunningTotal;
+var rt = _rt(frames[i]);
 if (rt !== null && rt !== undefined && rt > baseline) baseline = rt;
 }
 
@@ -9971,16 +10104,16 @@ var unresolvedProjection = 0;
 for (var i = 0; i < frames.length; i++) {
 var fr = frames[i];
 if (fr.FrameNumber > 9) continue;
-if (fr.RunningTotal !== null && fr.RunningTotal !== undefined) continue;
-if (fr.Strike) {
+if (_rt(fr) !== null && _rt(fr) !== undefined) continue;
+if (_isX(fr)) {
 
 var bonusBalls = [];
 for (var j = i + 1; j < frames.length && bonusBalls.length < 2; j++) {
 var nextAtts = frameAttempts(frames[j].FrameID)
 .sort(function(a,b){ return a.Attempt - b.Attempt; });
 for (var k = 0; k < nextAtts.length && bonusBalls.length < 2; k++) {
-var p = nextAtts[k].Pinfall;
-if (p === null || p === undefined) break;
+if (nextAtts[k].Pinfall === null || nextAtts[k].Pinfall === undefined) break;
+var p = _pv(frames[j], nextAtts[k]);
 bonusBalls.push(p);
 
 if (frames[j].FrameNumber < 10 && p === 10) break;
@@ -9989,14 +10122,14 @@ if (frames[j].FrameNumber < 10 && p === 10) break;
 var b0 = bonusBalls.length > 0 ? bonusBalls[0] : 10; 
 var b1 = bonusBalls.length > 1 ? bonusBalls[1] : 10;
 unresolvedProjection += 10 + b0 + b1;
-} else if (fr.Spare) {
+} else if (_isSp(fr)) {
 
 var nextBall = null;
 if (i + 1 < frames.length) {
 var nextAtts3 = frameAttempts(frames[i+1].FrameID)
 .sort(function(a,b){ return a.Attempt - b.Attempt; });
 if (nextAtts3.length && nextAtts3[0].Pinfall !== null && nextAtts3[0].Pinfall !== undefined) {
-nextBall = nextAtts3[0].Pinfall;
+nextBall = _pv(frames[i+1], nextAtts3[0]);
 }
 }
 unresolvedProjection += 10 + (nextBall !== null ? nextBall : 10);
@@ -10011,14 +10144,14 @@ var f10frame = null;
 for (var i = 0; i < frames.length; i++) {
 if (frames[i].FrameNumber === 10) { f10frame = frames[i]; break; }
 }
-if (f10frame && (f10frame.RunningTotal === null || f10frame.RunningTotal === undefined)) {
+if (f10frame && (_rt(f10frame) === null || _rt(f10frame) === undefined)) {
 var atts = frameAttempts(f10frame.FrameID);
 var a1 = atts.find(function(a){ return a.Attempt === 1; });
 var a2 = atts.find(function(a){ return a.Attempt === 2; });
 var a3 = atts.find(function(a){ return a.Attempt === 3; });
-var v1 = (a1 && a1.Pinfall !== null && a1.Pinfall !== undefined) ? a1.Pinfall : null;
-var v2 = (a2 && a2.Pinfall !== null && a2.Pinfall !== undefined) ? a2.Pinfall : null;
-var v3 = (a3 && a3.Pinfall !== null && a3.Pinfall !== undefined) ? a3.Pinfall : null;
+var v1 = (a1 && a1.Pinfall !== null && a1.Pinfall !== undefined) ? _pv(f10frame, a1) : null;
+var v2 = (a2 && a2.Pinfall !== null && a2.Pinfall !== undefined) ? _pv(f10frame, a2) : null;
+var v3 = (a3 && a3.Pinfall !== null && a3.Pinfall !== undefined) ? _pv(f10frame, a3) : null;
 if (v1 === null) {
 f10 = isMax ? 30 : 20;
 } else if (v1 === 10) {
@@ -11484,6 +11617,7 @@ if (modePillEl) {
 var mode = getAttemptMode();
 modePillEl.textContent = mode;
 modePillEl.className = 'att-nav-modepill '+ mode;
+try { scMarkNTStrike(); } catch (e) {}
 }
 
 fmScoreCycleRender();
@@ -11513,7 +11647,8 @@ var m = html.match(/^<div class="att\s*([^"]*)">(.*?)<\/div>$/);
 var cls = m ? m[1] : '';
 var sym = m ? m[2] : String(a.Pinfall);
 var dotCls = '';
-if (/\bX\b|\bnt\b/.test(cls)) dotCls = 'X';
+if (/\bnt\b/.test(cls)) dotCls = 'X nt';   /* v30.292 NT-2: NoTap strikes in NoTap purple */
+else if (/\bX\b/.test(cls)) dotCls = 'X';
 else if (/\bsp\b/.test(cls)) dotCls = 'sp';
 return '<span class="fm-mini-att '+ dotCls + '">'+ sym + '</span>';
 });
@@ -12212,6 +12347,25 @@ btn.classList.add('K');
 btn.classList.add('S');
 }
 }
+}
+scMarkNTStrike();
+}
+/* v30.292 NT-2: on a NoTap game, a full rack with exactly one pin left standing is a NoTap strike.
+   While it's entered (and when a recorded one is shown) the standing pin and the mode pill turn
+   NoTap purple, so it can't be mistaken for an ordinary 9 count. */
+function scIsNTStrikeNow() {
+if (!G.noTap || !G.leave || getAttemptMode() !== 'LEAVE') return false;
+for (var p = 1; p <= 10; p++) if (G.pinState && G.pinState[p] === 'B') return false;
+return G.leave.size === 1;
+}
+function scMarkNTStrike() {
+var on = false;
+try { on = scIsNTStrikeNow(); } catch (e) {}
+for (var p = 1; p <= 10; p++) { var b = document.getElementById('pb' + p); if (b) b.classList.toggle('NT', on && b.classList.contains('L')); }
+var pill = document.getElementById('fm-mode-pill');
+if (pill) {
+if (on) { pill.textContent = 'NOTAP X'; pill.classList.add('NTX'); }
+else if (pill.classList.contains('NTX')) { pill.classList.remove('NTX'); pill.textContent = getAttemptMode(); }
 }
 }
 
@@ -25906,6 +26060,23 @@ const d = s?.DateBowled ? fmtDate(s.DateBowled, {month:'short',day:'numeric',yea
 const scoreRows = scores.map((sc,i)=>`<div class="stat-row"><span>Game ${i+1}</span><span class="sval t">${sc}</span></div>`).join('');
 
 const cleanCount = stdGames.filter(g => isGameClean(g.GameID)).length;
+/* v30.292 NT-4: a NoTap-only series (e.g. a league night bowled NoTap) has no standard games, so the
+   standard rows were all dashes and the NoTap numbers sat below them. Show the NoTap stats as the body. */
+if (!stdGames.length && ntSeriesGames.length) {
+openModal(`
+    <div class="modal-title">Series Stats <span class="pill pill-gold" style="font-size:11px;vertical-align:middle">\u2726 NoTap</span></div>
+    <div style="font-size:12px;color:var(--t3);margin-bottom:12px">${d} \u00b7 <span style="color:var(--purple);font-size:11px">NoTap scores \u2014 kept out of standard stats</span></div>
+    ${scoreRows}
+    <div class="stat-row" style="border-top:1px solid var(--border1);margin-top:6px;padding-top:10px">
+      <span style="font-weight:800">Total</span><span class="sval" style="color:var(--gold);font-size:18px">${total||'\u2014'}</span>
+    </div>
+    <div class="stat-row"><span>Average</span><span class="sval t">${avg||'\u2014'}</span></div>
+    ${renderNoTapStatsSectionHTML(ntSeriesGames)}
+    ${buildBallUsageHTML(ntSeriesGames.map(g=>g.GameID))}
+    <button class="btn btn-secondary" onclick="closeModal()" style="margin-top:16px">Close</button>
+  `);
+return;
+}
 openModal(`
     <div class="modal-title">Series Stats${s?.NoTap ? ' <span class="pill pill-gold" style="font-size:11px;vertical-align:middle">✦ NoTap</span>': ''}</div>
     <div style="font-size:12px;color:var(--t3);margin-bottom:12px">${d}${s?.NoTap ? ' · <span style="color:var(--purple);font-size:11px">NoTap scores — excluded from standard stats</span>': ''}</div>
@@ -34617,7 +34788,8 @@ const ntGameIDs = new Set(db.games.filter(g => g.NoTap).map(g => g.SeriesID));
    and no TournamentID. A no-tap tournament still appears here through its games' NoTap flag. */
 const allNtSeriesIDs = new Set([
 ...db.series.filter(s => s.LeagueID === -1 && s.TournamentID == null).map(s => s.SeriesID), 
-...ntGameIDs                                                         
+...ntGameIDs,
+...db.series.filter(s => s.NoTap && !s._virtual).map(s => s.SeriesID)   /* v30.292 NT-3: a series set to NoTap */
 ]);
 const series = [...allNtSeriesIDs]
 .map(sid => db.series.find(s => s.SeriesID === sid))
@@ -34646,25 +34818,28 @@ const ntBestTotal = Math.max(0, ...ntTotals.filter(x=>x.count>0).map(x=>x.total)
 const standaloneSIDs = new Set(db.series.filter(s=>s.LeagueID===-1 && s.TournamentID==null).map(s=>s.SeriesID));
 let standaloneHTML = '';
 let embeddedHTML   = '';
+const _ntKinds = {};
 series.forEach(s => {
 const isStandalone = standaloneSIDs.has(s.SeriesID);
 
 const games = isStandalone
 ? db.games.filter(g=>g.SeriesID===s.SeriesID).sort((a,b)=>a.GameNumber-b.GameNumber)
-: db.games.filter(g=>g.SeriesID===s.SeriesID && g.NoTap).sort((a,b)=>a.GameNumber-b.GameNumber);
+: db.games.filter(g=>g.SeriesID===s.SeriesID && (g.NoTap || s.NoTap)).sort((a,b)=>a.GameNumber-b.GameNumber);
 const scores  = games.map(g=>g.FinalScore).filter(x=>x!=null && x>0);
 const total   = scores.reduce((a,b)=>a+b,0);
 const avg     = scores.length ? Math.floor(total/scores.length) : null;
 const d       = s.DateBowled ? fmtDate(s.DateBowled,{month:'numeric',day:'numeric',year:'2-digit'}) : '—';
 const center  = db.centers.find(c=>c.CenterID===s.CenterID);
 const league  = !isStandalone ? db.leagues.find(l=>l.LeagueID===s.LeagueID) : null;
+const tourn   = s.TournamentID != null ? (db.tournaments||[]).find(t=>t.TournamentID===s.TournamentID) : null;
+const kind    = isStandalone ? 'session' : (s.TournamentID != null ? 'tournament' : 'league');
 const ntIsActive = games.some(g=>g.FinalScore==null);
 const thisTot    = ntTotals.find(x=>x.sid===s.SeriesID);
 const ntIsBest   = thisTot?.count>0 && ntBestTotal>0 && thisTot.total===ntBestTotal;
 const ntBarClass = ntIsActive ? 'sc-active': ntIsBest ? 'sc-best': 'sc-notap';
 const ntArcColor = ntIsActive ? 'var(--teal)': ntIsBest ? 'var(--gold)': 'var(--bar-notap)';
 const meta = [
-!isStandalone ? (league?.LeagueName || null) : null,
+kind === 'league' ? (league?.LeagueName || null) : kind === 'tournament' ? (tourn?.TournamentName || tourn?.Name || 'Tournament') : null,
 center?.CenterName,
 s.LanePair ? 'Ln '+s.LanePair : null,
 avg != null ? `Avg ${avg}`: null,
@@ -34698,7 +34873,7 @@ const card = `<div class="series-card-wrap">
             <div class="list-row-name" style="font-size:15px;font-weight:800">
               ${d}
               <span class="pill pill-gold" style="font-size:10px;vertical-align:middle">✦ NoTap</span>
-              ${!isStandalone ? `<span class="pill" style="font-size:9px;vertical-align:middle;background:rgba(0,217,217,0.1);color:var(--teal);border:1px solid rgba(0,217,217,0.3)">League</span>`: ''}
+              ${kind !== 'session' ? `<span class="pill" style="font-size:9px;vertical-align:middle;background:rgba(0,217,217,0.1);color:var(--teal);border:1px solid rgba(0,217,217,0.3)">${kind === 'tournament' ? 'Tournament' : 'League'}</span>`: ''}
             </div>
             <div class="list-row-meta" style="margin-top:2px">${meta}</div>
           </div>
@@ -34714,8 +34889,9 @@ const card = `<div class="series-card-wrap">
         <div class="sc-act-btn edit" onclick="openEditSeriesModal(${s.SeriesID});event.stopPropagation()">⋯</div>
       </div>
     </div>`;
-if (isStandalone) standaloneHTML += card;
-else embeddedHTML += card;
+/* v30.292 NT-3: one NoTap log, newest first, whatever the night was recorded under; chips filter it */
+if (_ntListFilter === 'all' || _ntListFilter === kind) standaloneHTML += card;
+_ntKinds[kind] = (_ntKinds[kind] || 0) + 1;
 });
 
 const _ntStats = [
@@ -34745,16 +34921,18 @@ const sectionLabel = (title, count) =>
       text-transform:uppercase;margin:14px 0 8px;padding-bottom:4px;
       border-bottom:1px solid var(--border1)">${title} <span style="font-weight:400">(${count})</span></div>`;
 let bodyHTML = summaryStrip;
-if (standaloneHTML) {
-const n = series.filter(s=>standaloneSIDs.has(s.SeriesID)).length;
-bodyHTML += sectionLabel('Standalone NoTap Sessions', n) + standaloneHTML;
-}
-if (embeddedHTML) {
-const n = series.filter(s=>!standaloneSIDs.has(s.SeriesID)).length;
-bodyHTML += sectionLabel('NoTap Games Within League Series', n) + embeddedHTML;
-}
+const _chip = (k, label) => {
+const n = k === 'all' ? series.length : (_ntKinds[k] || 0);
+if (k !== 'all' && !n) return '';
+const on = _ntListFilter === k;
+return `<div onclick="_ntListFilter='${k}';renderNoTapList()" style="padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ${on ? 'var(--purple)' : 'var(--border1)'};background:${on ? 'rgba(157,78,221,0.18)' : 'transparent'};color:${on ? 'var(--t1)' : 'var(--t2)'}">${label} <span style="opacity:.7">${n}</span></div>`;
+};
+bodyHTML += `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px">${_chip('all','All')}${_chip('session','Sessions')}${_chip('league','League')}${_chip('tournament','Tournament')}</div>`;
+bodyHTML += sectionLabel(_ntListFilter === 'all' ? 'All NoTap nights' : _ntListFilter === 'session' ? 'NoTap sessions' : _ntListFilter === 'league' ? 'League NoTap nights' : 'Tournament NoTap rounds', _ntListFilter === 'all' ? series.length : (_ntKinds[_ntListFilter] || 0));
+bodyHTML += standaloneHTML || '<div style="font-size:13px;color:var(--t3);padding:10px 2px">None yet.</div>';
 el.innerHTML = bodyHTML;
 }
+var _ntListFilter = 'all';
 function selectNoTapSeries(seriesID) {
 
 G.leagueID = -1;
@@ -34768,6 +34946,8 @@ const s = db.series.find(x => x.SeriesID === seriesID);
 if (!s) return;
 G.leagueID = s.LeagueID;
 G.seriesID = seriesID;
+if (s.TournamentID != null) G.tournamentID = s.TournamentID;   /* v30.292 NT-3: tournament rounds open as rounds */
+G.noTap = !!s.NoTap;
 navTo('s-game-select');
 }
  
@@ -41428,10 +41608,10 @@ _editStatus:'', _editPriority:1, _newSnap:null, _newStatus:'tbd', _editCat:'note
 };
 var _DKM_STATUS_LABELS = {ok:'🟢 Working',partial:'🟡 Partial',broken:'🔴 Broken',tbd:'⚪ TBD'};
 </script>
-<script src="devkit.js?v=v30.286"></script>
-<script src="report.js?v=v30.286"></script>
+<script src="devkit.js?v=v30.292"></script>
+<script src="report.js?v=v30.292"></script>
 <!-- v30.157 NEW-11 step 4: ball catalog manifest check + IDB cache (same-origin, like devkit.js/report.js). Optional: if missing, the app behaves exactly as before. -->
-<script src="catalog.js?v=v30.286"></script>
+<script src="catalog.js?v=v30.292"></script>
 <script>
 /* v30.162 OFF-1: service worker (sw.js, same folder) so the app opens with
    no connection, and a request that the browser keep this app's storage.
