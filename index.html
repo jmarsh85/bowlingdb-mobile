@@ -1086,6 +1086,9 @@ opacity:1;
 .sc-frame.cur .dot.K { animation:scDotPop 0.25s ease; }
 /* v30.156 STK-1: strike racks - hollow pins outlined in the spare/open fill colour */
 .bsk-tri.strike .dot { background:transparent !important; border:1.5px solid var(--teal) !important; box-shadow:none !important; opacity:1 !important; }
+/* v30.293 NT-5: a NoTap strike draws like a strike (hollow pins) plus the pin left standing, filled NoTap purple */
+.bsk-tri.strike.nt .dot { border-color:var(--purple) !important; }
+.bsk-tri.strike.nt .dot.S { background:var(--purple) !important; border-color:var(--purple) !important; box-shadow:0 0 5px rgba(157,78,221,0.8) !important; }
 /* v30.156 SC-5: live / Game Complete F10 triangles sit on the same top line as frames 1-9 */
 .sc-grid .sc-bsk.f10 { align-items:flex-start; padding:5px 2px; }
 .sc-atts {
@@ -3833,8 +3836,8 @@ margin-bottom:10px; display:flex; justify-content:space-between; align-items:cen
    Bump both lines (and CATALOG_JS_VERSION in catalog.js when it changes).
    v30.224 OFF-2: also bump the ?v= on the three <script src> tags at the end of
    the page, and the file list in <script id="bdb-files"> when a .js file changes. */
-const APP_VERSION = 'v30.292';
-const APP_BUILD_DATE = '2026-12-24';
+const APP_VERSION = 'v30.293';
+const APP_BUILD_DATE = '2026-12-26';
 /* catalog.js this build expects; an older file on the server shows a warning */
 const EXPECTED_CATALOG_JS = 'v30.243';
 function applyAppVersion() {
@@ -7887,6 +7890,9 @@ const frames = db.frames.filter(f=>f.GameID===gameID).sort((a,b)=>a.FrameNumber-
 if (!frames.length) { toast('No frame data for this game'); return; }
 
 computeRunningTotals(frames, gameID);
+/* v30.293 NT-5: NoTap games show NoTap marks, triangles and totals here too */
+const _msNT = !!(db.games.find(g=>g.GameID===gameID)?.NoTap);
+if (_msNT) { try { calculateNoTapScores(frames); } catch (e) {} }
 let html = `<div class="mini-sc-lbl">Game ${gameNum} Scorecard</div>`;
 html += `<div class="mini-sc-scroll"><div class="mini-sc-grid">`;
 frames.forEach(fr => {
@@ -7904,7 +7910,7 @@ else html += '<div class="f10-cell"><div style="height:24px"></div></div>';
 } else {
 const a1=atts.find(a=>a.Attempt===1), a2=atts.find(a=>a.Attempt===2);
 let bsk = null;
-if (fr.Strike && a1) bsk = a1.BSK_Progressive ? BSK_STRIKE : null;
+if (fr.Strike && a1) bsk = _bskXTri(a1, _msNT);
 else if (a2) bsk = bskShow(a2.BSK_Progressive, false);
 else if (a1) bsk = a1.BSK_Progressive;
 html += bsk ? bskTriangleHTML(bsk,false) : '<div style="height:24px"></div>';
@@ -7915,19 +7921,19 @@ html += `</div>`;
 html += `<div class="sc-atts">`;
 if (isF10) {
 const a1=atts.find(a=>a.Attempt===1),a2=atts.find(a=>a.Attempt===2),a3=atts.find(a=>a.Attempt===3);
-if (a1?.Pinfall!=null) html += attBoxHTML(a1,fr,1,atts,false);
-if (a2?.Pinfall!=null) html += attBoxHTML(a2,fr,2,atts,false);
-if (a3?.Pinfall!=null) html += attBoxHTML(a3,fr,3,atts,false);
+if (a1?.Pinfall!=null) html += attBoxHTML(a1,fr,1,atts,_msNT);
+if (a2?.Pinfall!=null) html += attBoxHTML(a2,fr,2,atts,_msNT);
+if (a3?.Pinfall!=null) html += attBoxHTML(a3,fr,3,atts,_msNT);
 } else {
 const a1=atts.find(a=>a.Attempt===1),a2=atts.find(a=>a.Attempt===2);
-if (a1?.Pinfall!=null) html += attBoxHTML(a1,fr,1,atts,false);
-if (a2?.Pinfall!=null && !fr.Strike) html += attBoxHTML(a2,fr,2,atts,false);
+if (a1?.Pinfall!=null) html += attBoxHTML(a1,fr,1,atts,_msNT);
+if (a2?.Pinfall!=null && !fr.Strike) html += attBoxHTML(a2,fr,2,atts,_msNT);
 }
 html += `</div>`;
 
 html += `<div class="sc-balls"></div>`;
 
-const tot = fr.RunningTotal;
+const tot = _msNT ? fr.NoTapRunningTotal : fr.RunningTotal;
 html += `<div class="sc-tot${tot==null?' pend':''}">${tot??'—'}</div>`;
 html += `</div>`;
 });
@@ -8272,7 +8278,7 @@ function selectFrameBSKStatic(fr, atts) {
 const a1 = atts.find(a=>a.Attempt===1);
 const a2 = atts.find(a=>a.Attempt===2);
 if (!a1 || a1.Pinfall===null) return null;
-if (fr.Strike) return a1.BSK_Progressive ? BSK_STRIKE : null; 
+if (fr.Strike) return _bskXTri(a1, bskIsNoTapGameOfAtt(a1)); 
 if (a2?.Pinfall!=null) return bskShow(a2.BSK_Progressive, false); 
 return a1.BSK_Progressive;                        
 }
@@ -12449,6 +12455,14 @@ lblEl.textContent = `Pins Knocked This Attempt`;
 
 
 function _bskStrikeTri(bsk) { return bsk ? BSK_STRIKE : bsk; }
+/* v30.293 NT-5: strike triangle for a ball; a NoTap 9 keeps its standing pin ('N' token) */
+function _bskXTri(att, noTap) { if (!att || !att.BSK_Progressive) return null; return (noTap && att.Pinfall === 9 && /S/.test(att.BSK_Progressive)) ? 'N' + att.BSK_Progressive : BSK_STRIKE; }
+function bskIsNoTapGameOfAtt(att) {
+if (!att) return false;
+var f = db.frames.find(function(x){ return x.FrameID === att.FrameID; });
+var g = f ? db.games.find(function(x){ return x.GameID === f.GameID; }) : null;
+return !!(g && g.NoTap);
+}
 function getF10BSKSlots(atts, _unused) {
 return _getF10BSKSlotsRaw(atts, _unused).map(b => b === BSK_STRIKE ? b : bskShow(b, false));
 }
@@ -12462,7 +12476,7 @@ const p3 = a3?.Pinfall ?? null;
 
 if (p1 === null) return [];
 
-const noTapGame = !!(db.games.find(g => g.GameID === G.gameID)?.NoTap);
+const noTapGame = bskIsNoTapGameOfAtt(a1);   /* v30.293: the attempts' own game, not the open one */
 const att1Strike = p1 === 10 || (noTapGame && p1 === 9);
 const att1A2Spare = !att1Strike && p2 !== null && (p1 + p2) >= 10;
 const att2Strike  = att1Strike && (p2 === 10 || (noTapGame && p2 === 9));
@@ -12470,18 +12484,18 @@ if (att1Strike) {
 
 if (p2 === null) {
 
-return [_bskStrikeTri(a1.BSK_Progressive)].filter(Boolean);
+return [_bskXTri(a1, noTapGame)].filter(Boolean);
 }
 if (att2Strike) {
 
 
-const slots = [_bskStrikeTri(a1.BSK_Progressive), _bskStrikeTri(a2.BSK_Progressive)];
+const slots = [_bskXTri(a1, noTapGame), _bskXTri(a2, noTapGame)];
 const att3Strike = p3 === 10 || (noTapGame && p3 === 9);
-if (p3 !== null && a3?.BSK_Progressive) slots.push(att3Strike ? _bskStrikeTri(a3.BSK_Progressive) : a3.BSK_Progressive);
+if (p3 !== null && a3?.BSK_Progressive) slots.push(att3Strike ? _bskXTri(a3, noTapGame) : a3.BSK_Progressive);
 return slots.filter(Boolean);
 } else {
 
-const slots = [_bskStrikeTri(a1.BSK_Progressive)];
+const slots = [_bskXTri(a1, noTapGame)];
 if (p3 !== null && a3?.BSK_Progressive) slots.push(a3.BSK_Progressive);
 return slots.filter(Boolean);
 }
@@ -12497,7 +12511,7 @@ if (att1A2Spare) {
 
 const slots = [a2.BSK_Progressive];
 const att3StrikeSp = p3 === 10 || (noTapGame && p3 === 9);
-if (p3 !== null && a3?.BSK_Progressive) slots.push(att3StrikeSp ? _bskStrikeTri(a3.BSK_Progressive) : a3.BSK_Progressive);
+if (p3 !== null && a3?.BSK_Progressive) slots.push(att3StrikeSp ? _bskXTri(a3, noTapGame) : a3.BSK_Progressive);
 return slots.filter(Boolean);
 } else {
 
@@ -12702,10 +12716,7 @@ return buildLivePreviewBSK();
 }
 if (!a1 || a1.Pinfall === null) return null; 
 if (fr.Strike) {
-
-
-
-return a1.BSK_Progressive ? BSK_STRIKE : null;
+return _bskXTri(a1, bskIsNoTapGameOfAtt(a1));   /* v30.293 NT-5 */
 }
 if (a2 && a2.Pinfall !== null && a2.BSK_Progressive) {
 return bskShow(a2.BSK_Progressive, false);
@@ -12808,6 +12819,17 @@ return false;
 }
 function bskTriangleHTML(bsk, tiny) {
 if (!bsk || bsk.length < 10) return '';
+/* v30.293 NT-5: display-only token 'N' + stored BSK = NoTap strike (keeps the standing pin) */
+if (bsk.length === 11 && bsk.charAt(0) === 'N') {
+const q = bsk.slice(1).split('').map(c => c === 'S' ? 'S' : 'K');
+const e = c => `<div class="dot ${c}"></div>`;
+return `<div class="bsk-tri${tiny?' tiny':''} strike nt">
+    <div class="bsk-row-m">${e(q[6])}${e(q[7])}${e(q[8])}${e(q[9])}</div>
+    <div class="bsk-row-m">${e(q[3])}${e(q[4])}${e(q[5])}</div>
+    <div class="bsk-row-m">${e(q[1])}${e(q[2])}</div>
+    <div class="bsk-row-m">${e(q[0])}</div>
+  </div>`;
+}
 const p = bsk.split('');
 const d = c => `<div class="dot ${c}"></div>`;
 /* v30.156 STK-1: strikes render from the display-only BSK_STRIKE token
@@ -31558,6 +31580,7 @@ rules.push(`.dot.B { background:${cp.B} !important; border-color:${cp.B} !import
 if (isColor(cp.S)) {
 rules.push(`.dot.S { background:${cp.S} !important; border-color:${cp.S} !important; box-shadow:0 0 3px ${cp.S}80; }`);
 rules.push(`.bsk-tri.strike .dot { border-color:${cp.S} !important; }`);
+rules.push(`.bsk-tri.strike.nt .dot { border-color:var(--purple) !important; } .bsk-tri.strike.nt .dot.S { background:var(--purple) !important; border-color:var(--purple) !important; }`);
 }
 
 const kFill = isColor(cp.K)  ? cp.K  : null;
@@ -41608,10 +41631,10 @@ _editStatus:'', _editPriority:1, _newSnap:null, _newStatus:'tbd', _editCat:'note
 };
 var _DKM_STATUS_LABELS = {ok:'🟢 Working',partial:'🟡 Partial',broken:'🔴 Broken',tbd:'⚪ TBD'};
 </script>
-<script src="devkit.js?v=v30.292"></script>
-<script src="report.js?v=v30.292"></script>
+<script src="devkit.js?v=v30.293"></script>
+<script src="report.js?v=v30.293"></script>
 <!-- v30.157 NEW-11 step 4: ball catalog manifest check + IDB cache (same-origin, like devkit.js/report.js). Optional: if missing, the app behaves exactly as before. -->
-<script src="catalog.js?v=v30.292"></script>
+<script src="catalog.js?v=v30.293"></script>
 <script>
 /* v30.162 OFF-1: service worker (sw.js, same folder) so the app opens with
    no connection, and a request that the browser keep this app's storage.
